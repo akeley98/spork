@@ -24,7 +24,7 @@ and the single best-performing \sporkName{} kernel as \textsf{``Exo-GPU (one ker
 
 \sporkMainKey{\texttt{sm\_90a} Cooperative GEMM:}
 These kernels were our most successful.
-They were scheduled starting from a simple baseline gemm kernel,
+They were scheduled starting from a simple baseline GEMM kernel,
 with rewrites used to introduce warp specialization, nested parallelism,
 cluster \& TMA multicast support, and \texttt{wgmma} instructions;
 all were safe rewrites except for a bounds-check exemption for TMA
