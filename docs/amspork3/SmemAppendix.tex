@@ -113,7 +113,7 @@ and must happen before arrives that may complete the next phase of that physical
 Said previous and next phases are $\sporkx_b[\sporkz_b^* - \sporkz_\mathrm{off}^*]$
 and $\sporkx_b[\sporkz_b^* + \sporkz_\mathrm{off}^*]$ in the following.
 
-With $\sporkqtl = \texttt{cuda\_mbarrier\_qual}$,
+With $\sporkqtlInit = \texttt{cuda\_mbarrier\_qual}$,
 $\sporkQtlMask = \{\sporkqtl\}$,
 $\sporkz_\mathrm{eac}$ being the expected arrival count of the mbarriers,
 and $\sporkz_\mathrm{off}^*$ (same dimension as the barrier array) being a vector
