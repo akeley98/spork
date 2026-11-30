@@ -107,6 +107,12 @@
 
 \newcommand{\sporkTodoLink}{\sporkRed{TODO link}}
 
+% Commit links: the hash is shown as the link text and used in the GitHub tree URL.
+% \sporkGitHubCommit{owner/repo}{hash}
+\newcommand{\sporkGitHubCommit}[2]{\sporkWebText{#2}{https://github.com/#1/tree/#2}}
+\newcommand{\sporkExoCommit}[1]{\sporkGitHubCommit{exo-lang/exo}{#1}}
+\newcommand{\sporkBenchCommit}[1]{\sporkGitHubCommit{akeley98/sporkbench}{#1}}
+
 %% Convention: sporkSymbolName or sporksymbolName
 %% Capitalization is based on camel case,
 %% except the first character case must match the actual text case exactly.
