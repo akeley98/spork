@@ -38,6 +38,8 @@
 \tableofcontents
 
 \clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\listfigurename}
 \listoffigures
 \clearpage
 
@@ -59,6 +61,8 @@
 \input{Conclusion.tex}
 
 \bibliographystyle{plain}
+\phantomsection
+\addcontentsline{toc}{section}{\refname}
 \bibliography{references}
 
 \FloatBarrier
