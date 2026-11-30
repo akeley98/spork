@@ -82,7 +82,7 @@
   \foreach \i/\j/\n in {0/1/0, 1/2/1, 2/3/1, 3/4/2}
     \node [annotation, inner sep=0.7mm] at ($(e\i.south)!0.5!(e\j.north)$) {$\sporksigma(\sporkx, \sporkz^*) = \n$};
 \end{sporkfigure}
-\caption{A single thread $\sporktid$ issues an \texttt{sm\_80 cp.async} instruction,
+\caption[Trace reachability for \texttt{cp.async} with commit/wait groups]{A single thread $\sporktid$ issues an \texttt{sm\_80 cp.async} instruction,
 followed by two pairs of \texttt{commit\_group} and \texttt{wait\_group} instructions with $\sporkz_\mathrm{lag} = 1$
 (\sporkName{} syntax \texttt{Sm80\_cp\_async\_1d(\sporkComment{$\ldots$})},
 \texttt{Arrive(Sm80\_cp\_async) >> $\sporkx[\sporkz^*]$},

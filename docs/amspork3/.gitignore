@@ -15,6 +15,7 @@ preview/
 *.nav
 *.snm
 *.toc
+*.lof
 *.vrb
 # BibTeX
 *.bbl

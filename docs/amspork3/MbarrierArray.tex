@@ -19,7 +19,7 @@
     \node [anchor=south, font=\bfseries] at ([yshift=1mm]e0\j.north) {\texttt{x[:, \j]}};
   }
 \end{sporkfigure}
-\caption{Example mbarrier array \texttt{x} of shape \texttt{[2, 6]},
+\caption[Example mbarrier array with a ring buffer dimension]{Example mbarrier array \texttt{x} of shape \texttt{[2, 6]},
 where the first dimension is deduced to be distributed by CTA,
 and the second dimension is a managed ring buffer dimension with \texttt{ring\_depth} 3.
 Each CTA allocates 3 physical mbarriers (ring slots),
