@@ -19,7 +19,7 @@ One dimension is annotated to be the managed ring buffer dimension,
 with some \texttt{ring\_depth} (not shown in the grammar).
 Array elements strided by \texttt{ring\_depth} on that dimension are aliased to the same underlying memory.
 The allocator imposes a requirement to await on mbarriers after allocation (Section~\ref{sec:Mbarriers}) and arrive before free,
-in order to temporally separate usage of different ring buffer slots.
+in order to temporally separate usage of aliased array slices.
 
 The implied ring buffering is a deviation from our goal of low-level programming.
 Although Exo supports the modulo operator \texttt{\%},
