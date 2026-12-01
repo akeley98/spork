@@ -4,7 +4,7 @@ Having shown the structure of $\sporkTrArrive$ and $\sporkTrAwait$ events and pe
 (Figure~\ref{fig:TraceConstructors}),
 we now discuss how we map this model to CUDA split barrier constructs.
 We defer the complication of modelling the generic and async proxy
-\cite{ptx} \cite{LustigMixedProxy} to an appendix (Section~\ref{sec:ProxyFences}).
+\cite{ptx, LustigMixedProxy} to an appendix (Section~\ref{sec:ProxyFences}).
 
 Split barrier usage in \sporkName{} begins with a barrier allocation statement
 \texttt{$\sporkx$: barrier[$\sporkexpr^*$] @ $\sporkbarMech$},
