@@ -2,7 +2,7 @@
 
 Critical for modern GPU kernel programming is \emph{warp specialization}:
 the practice of assigning qualitatively different work to different warps within a CTA.
-This is commonplace for producer/consumer patterns, but \sporkName{} does not hard-wire this specifically.
+This is commonplace for producer/consumer patterns, but \sporkName{} does not hard-wire this one pattern specifically.
 
 The \texttt{CudaDeviceFunction} launch takes a list of $\sporkwarpConfig$
 (Figure~\ref{fig:CudaWarps}, this is a Python DSL-embedded list, not a C++ runtime value),

@@ -30,4 +30,4 @@ Hence, the local thread indices range from 0 to $\texttt{clusterDim}\times\textt
 The \texttt{cuda\_threads} loops and warp specialization statements decide the local thread indices given by a scope's $\sporktidMap$;
 a \texttt{cuda\_threads(0, $\sporkz$)} loop effectively takes its executing thread collective and splits it into $\sporkz$-many disjoint subsets
 (possibly with threads left-over),
-and assigns 1 each to each loop iteration without any implied fork-join semantics.
+and assigns one thread collective per loop iteration \emph{without any implied fork-join semantics}.

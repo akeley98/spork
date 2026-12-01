@@ -16,7 +16,7 @@
   $\sporkcontrol$ & $\Coloneqq$ & \texttt{bool|size|index|stride} & control type \\
   $\sporkprim$ & $\Coloneqq$ & \texttt{f16|bf16|f32|f64|i8|i16}... & primitive data type \\
   $\sporkmem$ & $\Coloneqq$ & \texttt{CudaRmem|CudaGmemLinear}... & memory type \\
-  $\sporkspecialWindow$ & $\Coloneqq$ & \texttt{Sm90\_tensorMap(...)} & special window type \\
+  $\sporkspecialWindow$ & $\Coloneqq$ & \texttt{Sm90\_tensorMap(}...\texttt{)} & special window type \\
   $\sporkbarMech$ & $\Coloneqq$ & \texttt{CudaMbarrier|CudaClusterSync}... & barrier mechanism type \\
   $\sporkcollUnit : \sporkCollUnit$ & $\Coloneqq$ & \texttt{cuda\_thread}|\texttt{cuda\_warp}... & collective unit \\
   $\sporkloopMode : \sporkLoopMode$ & $\Coloneqq$ & \texttt{Seq}|\texttt{CudaTasks}|\texttt{CudaThreads}($\sporkcollUnit$) & loop mode \\
