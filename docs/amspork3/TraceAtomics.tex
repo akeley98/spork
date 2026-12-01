@@ -20,8 +20,8 @@ and that no WAW hazards with non-atomic mutates exist.
 {\raggedright  % long \texttt qual names can't be justified
 We implement this situation by assigning each atomic access an ``atomic'' $\sporkqtlAt$ and a non-atomic $\sporkqtlNat$.
 For generic proxy accesses, $\sporkqtlAt,\sporkqtlNat = \texttt{cuda\_generic\_atomic\_qual},\texttt{cuda\_in\_order\_ram\_qual}$,
-and for TMA, $\sporkqtlAt,\sporkqtlNat = \texttt{tma\_to\_gmem\_atomic\_qual}, \texttt{tma\_to\_gmem\_async\_qual}$.
-For $\sporkTrPreAccess$ and $\sporkTrPostAccess$ events from atomic instructions,\\
+and for TMA, $\sporkqtlAt,\sporkqtlNat = \texttt{tma\_to\_gmem\_atomic\_qual}, \texttt{tma\_to\_gmem\_async\_qual}$.\\
+For $\sporkTrPreAccess$ and $\sporkTrPostAccess$ events from atomic instructions,
 \begin{align*}
   & \sporkQtlPre = \{ \sporkqtlAt, \sporkqtlNat \}
     \quad \sporkqtlInit = \sporkqtlNat
