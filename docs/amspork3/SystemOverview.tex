@@ -19,7 +19,7 @@ The backend checks apply only to the final procedure $\sporkp_n$, prior to trans
 Most notably, synchronization checking ensures $\sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$, where $\sporkparInterp{\cdot}$ denotes parallel semantics.
 Transitively, this completes the \emph{chain of equivalence} from $\sporkseqInterp{\sporkp_0} \equiv \cdots \equiv \sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$, guaranteeing that $\sporkp_0$'s behavior is preserved through to the parallel code generated from $\sporkp_n$.
 
-End-to-end functional equivalence relies on these categories of reasoning:
+End-to-end functional equivalence (Figure~\ref{fig:RewriteFlow}) relies on these categories of reasoning:
 
 \sporkMainKey{Exo Rewrites:}
 Exo's existing rewrites implement dependency analysis-based equivalence checking, which guards against \emph{dataflow logic bugs}.
@@ -30,8 +30,10 @@ Exo's \texttt{replace} rewrite lets programmers substitute a code block with an 
 \sporkName{} models instructions via their \emph{behavior} (sequential semantics), per-parameter \emph{memory type} (physical memory and layout), expected collective unit, and expected device (CPU or CUDA).
 %
 Exo's unification verifies that the replaced code block's behavior matches the instruction,
-while the backend checks (Figure~\ref{fig:RewriteFlow}) that check instr data layout and threads ensure the instruction successfully accesses data and executes with the correct arrangement and kind of threads.
+while the backend checks, which check instr data layout and threads, ensure the instruction successfully accesses data and executes with the correct arrangement and kind of threads.
 % Wording is awkward but I need to move on for now.
+% I chose "which check" rather than the previous "that check" because it gives me license to use commas.
+% This usage is technically incorrect: the "check instr data layout and threads" is a restriction on the set of backend checks considered, which should be "that" not "which".
 The two backend checks (from Exo and \sporkName{}, respectively, Section~\ref{sec:InstrSpec}) and unification together prevent \emph{instruction logic errors}.
 
 \sporkMainKey{Collective Analysis:}

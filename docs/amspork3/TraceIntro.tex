@@ -32,8 +32,8 @@ the value that would be read in a totally-ordered execution (Figure~\ref{fig:Req
 \input{RequiredOrderings.tex}
 
 What remains is to summarize the contents of a trace event and what parallel partial order is.
-To ease analysis,  % Kind of not true; it's actually strictly necessary to avoid transitivity through instructions.
-we split array accesses into ``precondition'' and ``postcondition'' events $\sporkTrPreAccess$ and $\sporkTrPostAccess$.
+% To ease analysis,  % Removed as it's not true; it's actually strictly necessary to avoid transitivity through instructions.
+We split array accesses into ``precondition'' and ``postcondition'' events $\sporkTrPreAccess$ and $\sporkTrPostAccess$.
 These record the accessed array element $\sporkx[\sporkz^*]$,
 a read-or-mutate tag $\sporkmut$,
 and other state described in Section~\ref{sec:TraceChecks}, Figure~\ref{fig:TraceConstructors}.
