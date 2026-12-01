@@ -1,0 +1,72 @@
+% MIT thesis title page: field order, centering, and left-aligned signature block per
+% https://libraries.mit.edu/distinctive-collections/thesis-specs/ (EECS SM sample cover page, Sept 2025).
+% Counts as page 1 (one consecutive page sequence for the whole thesis); number not printed.
+\thispagestyle{empty}
+\phantomsection
+\label{sec:TitlePage}
+
+\begin{center}
+{\large\bfseries \sporkThesisTitle\par}
+\vspace{0.5\baselineskip}
+by
+\vspace{0.5\baselineskip}
+
+\sporkRed{TODO author name}
+\vspace{0.5\baselineskip}
+
+\sporkRed{TODO previous degree, institution, year}
+\vspace{\baselineskip}
+
+Submitted to the Department of Electrical Engineering and Computer Science\\
+in partial fulfillment of the requirements for the degree of
+\vspace{\baselineskip}
+
+\sporkRed{TODO DEGREE NAME}
+\vspace{\baselineskip}
+
+at the
+\vspace{0.5\baselineskip}
+
+MASSACHUSETTS INSTITUTE OF TECHNOLOGY
+\vspace{0.5\baselineskip}
+
+\sporkRed{TODO degree month year}
+\vspace{\baselineskip}
+
+\copyright{} \sporkRed{TODO year} \sporkRed{TODO author name}.
+This work is licensed under a \sporkRed{TODO license link} license.
+\vspace{0.5\baselineskip}
+
+The author hereby grants to MIT a nonexclusive, worldwide, irrevocable, royalty-free license to
+exercise any and all rights under copyright, including to reproduce, preserve, distribute and
+publicly display copies of the thesis, or release the thesis under an open-access license.
+\end{center}
+
+\vspace{2\baselineskip}
+\setlength{\sporkTitleLabelWidth}{6em}
+
+% Three tabulars with equal label column widths (\makebox of \sporkTitleLabelWidth) and
+% explicit gaps; row-spacing tricks inside one tabular did not render a gap here.
+\noindent
+\begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+  \makebox[\sporkTitleLabelWidth][l]{Authored by:} & \sporkRed{TODO author name} \\
+               & Department of Electrical Engineering and Computer Science \\
+               & \sporkRed{TODO thesis submission date} \\
+\end{tabular}
+
+\vspace{\baselineskip}
+\noindent
+\begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+  \makebox[\sporkTitleLabelWidth][l]{Certified by:} & \sporkRed{TODO advisor name} \\
+                & \sporkRed{TODO advisor title}, Thesis Supervisor \\
+\end{tabular}
+
+\vspace{\baselineskip}
+\noindent
+\begin{tabular}{@{}l@{\hspace{2em}}l@{}}
+  \makebox[\sporkTitleLabelWidth][l]{Accepted by:} & \sporkRed{TODO name} \\
+               & \sporkRed{TODO title line 1} \\
+               & \sporkRed{TODO title line 2} \\
+\end{tabular}
+
+\clearpage
