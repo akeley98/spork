@@ -24,8 +24,8 @@ The major AI contributions are:
     in the C++ synchronization checker.
   \item Refactoring the \texttt{with CudaWarps} lowering code (Section~\ref{sec:WarpSpecialization}).
     To our knowledge, the previous human implementation was correct, but hard to explain.
-  \item Identifying that our human-written handling of wgmma's \texttt{scale\_d} flag (zero-init) was incorrect,
-    and designing and implementing new \sporkName{} instr wrappers for wgmma instructions
+  \item Identifying that our human-written handling of \texttt{wgmma}'s \texttt{scale\_d} flag (zero-init) was incorrect,
+    and designing and implementing new \sporkName{} instr wrappers for \texttt{wgmma} instructions
     that correctly implemented the feature.
   \item The review of the git history that produced this list.
 \end{itemize}

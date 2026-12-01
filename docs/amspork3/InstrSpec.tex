@@ -1,6 +1,6 @@
 \sporkSection{Instruction Specification}{sec:InstrSpec}
 
-We will use a wgmma instruction (Figure~\ref{fig:Wgmma})
+We will use a \texttt{wgmma} instruction (Figure~\ref{fig:Wgmma})
 as an example of the information specified in a \sporkName{} instruction,
 and how that is used for various checks.
 The \texttt{behavior}, which informs unification in Exo's \texttt{replace} rewrite,
@@ -18,7 +18,7 @@ CPU instructions must be called only outside CUDA device function blocks.
 CUDA instructions are the opposite,
 with the additional requirement that the calling scope must type as a
 $\sporkcollUnit$-scope (Section~\ref{sec:CollTiling}):
-in wgmma's case, a \texttt{cuda\_warpgroup}-scope is required.
+in \texttt{wgmma}'s case, a \texttt{cuda\_warpgroup}-scope is required.
 
 \input{fig_wgmma.tex}
 

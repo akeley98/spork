@@ -6,4 +6,4 @@ Well-established GPU programming languages generally offer either direct low-lev
 We propose Exo-GPU, an imperative, low-level language that creates minimal abstraction over CUDA.
 Our key idea is to treat parallelism and synchronization as mere annotations on sequential code rather than as fundamental control flow primitives, enabling verification that these constructs do not alter the program semantics.
 The benefit is two-fold: programmers can reason about code without hidden control flow or mutation, while allowing the \sporkName{} compiler to verify \emph{sequential-parallel equivalence}---guaranteeing that parallel execution is functionally equivalent to its sequential interpretation.
-Performance is comparable to CUBLAS for large-matrix H100 GEMM, where TMA and wgmma do nearly all the work, but degrades for finer-grained workloads (smaller-matrix GEMM, \texttt{sm\_80} GEMM, flash attention).
+Performance is comparable to CUBLAS for large-matrix H100 GEMM, where TMA and \texttt{wgmma} do nearly all the work, but degrades for finer-grained workloads (smaller-matrix GEMM, \texttt{sm\_80} GEMM, flash attention).
