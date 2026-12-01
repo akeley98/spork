@@ -4,6 +4,7 @@
 Define helpers
 \begin{align}
     & \sporksyncsWith: \sporkEnvVis \times \sporkTr \to \sporkBool
+    \sporkComment{\,(inbound set intersection testing)}
     \label{eq:syncsWith}
     \\
     & \sporksyncsWith((\sporkOb_v, \sporkAw_v, \sporkQtlMask), \sporktr) =
@@ -12,6 +13,7 @@ Define helpers
       \sporkAw_v \cap \sporkAwIn(\sporktr) \ne \varnothing \notag % f the overfull hbox
     \\
     & \sporkConcatVis: \sporkEnvVis \times \mathcal{P}(\sporkTr) \to \sporkEnvVis
+    \sporkComment{\,(outbound set union)}
     \label{eq:ConcatVis}
     \\
     & (\sporkOb_v, \sporkAw_v, \sporkQtlMask) \sporkConcatVis \sporkTr_a =

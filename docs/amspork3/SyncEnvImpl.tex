@@ -2,7 +2,7 @@
 
 We wrote an interpreter for the synchronization environment semantics using C++ and linked it to the Python-based Exo compiler.
 The user calls \texttt{$\sporkp$.sync\_check($\cdot$)} with the concrete problem size passed as keyword arguments.
-We check correctness by interpreting $\sporkp$'s body to completion or to an error state.
+We check correctness by interpreting $\sporkp$'s body to completion or to a stuck state.
 This is only possible without data values due to Exo's control-data separation:
 the traced control flow and sequence of array indexing never depends on data values.
 
@@ -20,5 +20,10 @@ mostly stemming from our hope to reduce the number of unique visibility records 
     we do the same $\sporktid$ expansion to encompass an entire cluster or entire device,
     respectively.
     % This is JoinThreads, intentionally ignored.
-  % TODO item about eager free-on-arrive?
+  % David Zhao Akeley 2026-12-01: Not including outdated spork_b stuff:
+  % * "delete old visibility records" behavior (totally unsound)
+  % * Eager free-on-arrive.
+  %   This was actually a pretty important optimization because otherwise
+  %   ring buffers accumulate a huge number of VisRecords without identical pending awaits.
+  %   However, I had cold feet about how confusing this was.
 \end{itemize}
