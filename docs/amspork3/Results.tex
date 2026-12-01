@@ -13,7 +13,7 @@ We tested each problem size over 105 iterations: 5 warm-up iterations, and 100 t
 with the pcg3d hash algorithm \cite{pcg3d} used to generate ``random'' input matrices.
 Each iteration tested, in a randomized order, the reference kernel and all applicable
 \sporkName{} kernel variants for that problem size.
-We collected 100 time samples per tested (kernel, problem size)
+We collected 100 time samples per tested pair of (kernel, problem size)
 and report the mean of the inter-quartile range (middle 50 samples).
 For each plot, we report the best-performing \sporkName{} kernel for each problem size as \textsf{``Exo-GPU (specialized)''}
 and the single best-performing \sporkName{} kernel as \textsf{``Exo-GPU (one kernel)''}.
