@@ -23,6 +23,9 @@
 % * "GEMM", not "gemm"
 % * Consider short captions for the listoffigures with \caption[short]{full};
 %   mandatory if the full caption contains links, including many \spork* macros.
+% * Captions use sentence case (no Title Case) and never join a fragment to a sentence with ';'.
+%   End with '.' unless the whole caption is an incomplete sentence (then no '.').
+%   Omit the short caption if it would be identical to the full one.
 \interfootnotelinepenalty=10000
 \documentclass[11pt]{article}
 \newif\ifsporkSlides \sporkSlidesfalse
