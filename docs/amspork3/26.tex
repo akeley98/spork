@@ -1988,8 +1988,115 @@ What do we need to check?
 
 \begin{frame}[label=Results]{Results}
 
-\Huge OMG... NONE
+\sporkMainKey{\texttt{sm\_90a}:} {\color{sporkGrayttColor}(Hopper, H100 PCIe)}
 
+\begin{itemize}
+  \item GEMM
+  \item Flash Attention
+  \item ...both with \texttt{wgmma} tensor core, TMA async copy
+\end{itemize}
+
+\sporkMainKey{\texttt{sm\_80}:} {\color{sporkGrayttColor}(Ampere, RTX A5000 Laptop)}
+
+\begin{itemize}
+  \item GEMM
+  \item ...with \texttt{mma} tensor core, 16-byte async copy
+\end{itemize}
+
+\end{frame}
+
+% Using bf16 data not tf32
+% This is marginally more honest for selecting just one plot,
+% because the tf32 path is probably not well-exercised in cublas compared to bf16.
+\begin{frame}[label=Sm90aCoop]{Result: \texttt{sm\_90a} Co-op GEMM, Square Matrices}
+\begingroup\centering
+\includegraphics[width=0.8\linewidth]{data-2026-11-11/out_plot/bf16_coop/L1_square_sm_90a_f32_bf16.png}\par
+\endgroup
+\end{frame}
+
+\begin{frame}[label=Sm90aCoopSplitK]{Result: \texttt{sm\_90a} Co-op Split-K GEMM, K=65536 (High)}
+% Technically not enforcing split-K (>= 2) in this plot but it's pretty obvious that was required to get top perf.
+\begingroup\centering
+\includegraphics[width=0.8\linewidth]{data-2026-11-11/out_plot/bf16_coop/L1K65536_sm_90a_f32_bf16.png}\par
+\endgroup
+\end{frame}
+
+\begin{frame}[label=GemmDiscussion]{GEMM Discussion}
+\texttt{sm\_90a} Exo-GPU GEMM: competitive with CUBLAS for \sporkKeyA{large matrix sizes}
+\begin{itemize}
+\item Entire workload is TMA + wgmma
+\item Can do a huge tile copy or huge MMA with \sporkKeyA{one instruction}
+\item Accelerator instructions are Exo-GPU's strength
+\end{itemize}
+
+\sporkReveal<2->{
+  Other workloads (next) less competitive for Exo-GPU
+  \begin{itemize}
+    \item More granular instructions
+    \item Missed micro-optimizations
+  \end{itemize}
+}
+\end{frame}
+
+\begin{frame}[label=Sm90aPingPong]{Result: \texttt{sm\_90a} Ping-pong GEMM, K=512 (Low)}
+\begingroup\centering
+\includegraphics[width=0.8\linewidth]{data-2026-11-11/out_plot/bf16_ping_pong/L1K512_sm_90a_f32_bf16.png}\par
+\endgroup
+\end{frame}
+
+\begin{frame}[label=Sm90aCausalAttention]{Result: \texttt{sm\_90a} Causal Attention}
+\begingroup\centering
+\includegraphics[width=0.8\linewidth]{data-2026-11-11/out_plot/fa/attn_fwd_sm_90a_bf16_h128_causal.png}\par
+\endgroup
+\end{frame}
+
+\begin{frame}[label=Sm80Gemm]{Result: \texttt{sm\_80} GEMM, Square Matrices}
+\begingroup\centering
+\includegraphics[width=0.8\linewidth]{data-2026-11-11/out_plot/Sm80_gemm/L1_square_sm_80_f32_f16.png}\par
+\endgroup
+\end{frame}
+
+% sm_80 GEMM profiling vs. CUTLASS; frame title suppressed to make room for the plots
+\begin{frame}[label=Sm80ncu]
+\begingroup\centering
+{\small\sporkMainKey{CUTLASS Instr Issue:} mostly HMMA (tensor core), LDSM/LDGSTS (load)}\par
+\includegraphics[width=\linewidth]{ncu_figures/cropped/cutlass_Sm80_sass_light_top8.png}\par
+\medskip
+{\small\sporkMainKey{Exo-GPU Instr Issue:} many pointer/index calculations}\par
+\includegraphics[width=\linewidth]{ncu_figures/cropped/exo_Sm80_sass_light_top8.png}
+\endgroup
+\end{frame}
+
+\begin{frame}[label=Conclusion]{Conclusion}
+\begin{columns}[T]
+\begin{column}{0.4\textwidth}
+\sporkMainKey{Core Goals Met:}
+\begin{itemize}
+  \item Imperative Code
+  \item ... with accelerator instructions
+  \item No compiler-inserted syncs
+  \item Sync checking
+\end{itemize}
+\end{column}
+\sporkReveal<2->{
+  \begin{column}{0.59\textwidth}
+  \sporkMainKey{Room for Improvement:}\\
+  Less exciting \emph{micro-optimizations}
+  \sporkReveal<3->{
+    \begin{itemize}
+      \item Imperatively optimize pointer/index math
+      \item Lift restrictions on control types
+    \end{itemize}
+    \sporkReveal<4->{
+      Replace sync check with proofs
+      \begin{itemize}
+        \item Eliminate \sporkKeyA{concrete problem size} restriction
+      \end{itemize}
+    }
+  }
+  \end{column}
+}
+\end{columns}
 \end{frame}
 
 \end{document}
