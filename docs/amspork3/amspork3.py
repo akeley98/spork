@@ -785,8 +785,8 @@ def mk_ping_pong(CudaWarps):
               D: f32 @ CudaRmem
               # TeX: begin ping_pong
               # NOTE: "consumer{mp}" is not $\textsf{\sporkName{}}$
-              # grammar; it's Exo's pre-existing.
-              # metaprogramming. See `multi_for`.
+              # grammar; it's Exo's pre-existing
+              # metaprogramming.
               with CudaWarps(name=f"consumer{mp}"):
                # TeX: end ping_pong
                for fake in cuda_threads(0, 1):

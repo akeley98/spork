@@ -22,7 +22,8 @@ The major AI contributions are:
     (removal of the ``visibility flag'').
   \item Implementing mbarrier arrive counts and the current forward-progress check (Section~\ref{sec:Mbarriers})
     in the C++ synchronization checker.
-  \item Refactoring the \texttt{with CudaWarps} lowering code (Section~\ref{sec:WarpSpecialization}).
+  \item Refactoring the \texttt{with CudaWarps} lowering code (Section~\ref{sec:WarpSpecialization})
+    and proxy fence codegen (Section~\ref{sec:ProxyFences}).
     To our knowledge, the previous human implementation was correct, but hard to explain.
   \item Identifying that our human-written handling of \texttt{wgmma}'s \texttt{scale\_d} flag (zero-init) was incorrect,
     and designing and implementing new \sporkName{} instr wrappers for \texttt{wgmma} instructions
