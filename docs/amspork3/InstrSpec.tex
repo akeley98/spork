@@ -7,7 +7,7 @@ The \texttt{behavior}, which informs unification in Exo's \texttt{replace} rewri
 accurately conveys the underlying instruction semantics:
 it implements a $64\times256\times32$ MMA.
 The M dimension is split because the 64 rows of the accumulator (D)
-are distributed across 4 warps; this is specified by making the leftmost
+are distributed across 4 warps with 16 rows each; this is specified by making the leftmost
 D dimension distributed, with a thread pitch of 32.
 That the actual D parameter is correctly distributed is checked by distributed memory analysis (Section~\ref{sec:DataLayout}).
 Pre-existing Exo backend checks enforce that the formal parameter $\sporkmem$ type and

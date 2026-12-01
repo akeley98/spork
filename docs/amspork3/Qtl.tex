@@ -22,14 +22,14 @@ so there is no observer overlap, and no partial parallel ordering existing betwe
 % People can be anxious to "get to the point" wrt hardware so I don't want to lead with a pile of equations.
 
 We divide the qualitative timelines into the following four classes;
-the first two distinguish operations in the \emph{generic proxy} from those in the \emph{async proxy}\cite{LustigMixedProxy}:
+the first two distinguish operations in the \emph{generic proxy} from those in the \emph{async proxy} \cite{LustigMixedProxy}:
 
 \sporkMainKey{Data RAM, Generic Proxy $\sporkqtl$ Class:}
 \\\texttt{cpu\_in\_order\_qual}: Accesses made directly by the CPU
 \\\texttt{cpu\_cuda\_stream\_qual}: Accesses made by CUDA stream-ordered functions, like \texttt{cudaMemcpyAsync}.
 \\\texttt{cuda\_in\_order\_ram\_qual}: Accesses to GMEM or SMEM by non-explicitly-async CUDA instructions.
 \\\texttt{Sm80\_cp\_async\_qual}: $\sporkqtlInit$ for accesses by Ampere \texttt{cp.async} instructions.
-  These instructions have $\{$\texttt{cuda\_in\_order\_ram\_qual}$\}$ as their precondition $\sporkqtl$ set.
+  These instructions have $\{$\texttt{cuda\_in\_order\_ram\_qual}$\}$ as $\sporkQtlPre$ (precondition $\sporkqtl$ set).
 \\\texttt{cuda\_generic\_atomic\_qual}: Models generic proxy atomic accesses.
   For such accesses, this is included in $\sporkQtlPre$ and a separate $\sporkQtlAtom$ set
   (Section~\ref{sec:TraceAtomics}),
@@ -66,9 +66,9 @@ We have to do synchronization checking even for registers due to \texttt{wgmma} 
   and partial parallel ordered before later \texttt{wgmma} register $\sporkTrPreAccess$ events from the same warpgroup
   due to common $(\sporktid, \texttt{wgmma\_rmem\_fenced\_qual})$ observers.
 
-\sporkMainKey{Mbarrier $\sporkqtl$ Class:} The last class consists only of \texttt{cuda\_mbarrier\_qual}.
+\sporkMainKey{Mbarrier $\sporkqtl$ Class:} This class consists only of \texttt{cuda\_mbarrier\_qual}.
 This is used for trace events from accesses to mbarriers themselves.
-All explicit accesses are modelled as reads (which cannot conflict with each other);
+All explicit accesses are modelled as reads (which cannot conflict with each other, Section~\ref{sec:Semantics}, Figure~\ref{fig:SyncTraceSemantics});
 the access is only traced to check synchronization obligations
 imposed by the SMEM allocator (Section~\ref{sec:SmemAppendix}).
 
