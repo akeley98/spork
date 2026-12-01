@@ -26,7 +26,9 @@ This restriction stems from Exo's rewrites,
 and the real synchronization checking implementation relies on this,
 but the synchronization environment semantics (Section~\ref{sec:SyncEnv}) do not depend on this restriction.
 
-All statements and expressions are given deterministic sequential small-step semantics (Section~\ref{sec:Semantics}).
+% Say only "deterministic", never "sequential",
+% unless specifically referring to the sequential semantics (i.e. no trace).
+All statements and expressions are given deterministic small-step semantics (Section~\ref{sec:Semantics}).
 The semantics for parallel and asynchronous constructs in \sporkName{} are similar to the \emph{serial projection} in Cilk
 \cite{Cilk5} \cite{OpenCilk:serial-projection}
 in that their semantics are defined identically to a similar sequential construct.
