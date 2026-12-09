@@ -1,0 +1,23 @@
+\begin{figure}[b]
+\sporkCodeRule
+\begin{align*}
+& \sporkComment{From $\sporkCSeqStep$: }
+\sporkRule{\texttt{$\sporkSub{\sporks_1}{\sporks_2}$;$\sporks$}, \sporkSub{\sporksigma_1}{\sporksigma_2}, \sporkSub{\sporktr^*_1}{\sporktr^*_2}}
+\sporkComment{ means }
+\langle \texttt{$\sporkSubLhsOnly{\sporks_1}{\sporks_2}$;$\sporks$}, \sporkSubLhsOnly{\sporksigma_1}{\sporksigma_2}, \sporkSubLhsOnly{\sporktr^*_1}{\sporktr^*_2} \rangle
+\to
+\langle \texttt{$\sporkSubRhsOnly{\sporks_1}{\sporks_2}$;$\sporks$}, \sporkSubRhsOnly{\sporksigma_1}{\sporksigma_2}, \sporkSubRhsOnly{\sporktr^*_1}{\sporktr^*_2} \rangle \\
+& \sporkComment{From $\sporkCForIter$: }
+\sporkRule{\sporkSub{\sporkSubNothing}{\texttt{$\sporks'$;}}\texttt{ for $\sporkx$ in $\sporkloopMode$($\sporkSub{\sporkz_\mathrm{lo}}{\sporkz_\mathrm{next}}$,$\sporkz_\mathrm{hi}$):$\sporks$}, \sporkSub{\sporksigma}{\sporksigma'}, \sporktr^*}
+\sporkComment{ means } \\
+& \langle
+  \texttt{ for $\sporkx$ in $\sporkloopMode$($\sporkSubLhsOnly{\sporkz_\mathrm{lo}}{\sporkz_\mathrm{next}}$,$\sporkz_\mathrm{hi}$):$\sporks$}, \sporkSubLhsOnly{\sporksigma}{\sporksigma'}, \sporktr^*
+\rangle
+\to
+\langle
+  \sporkSubRhsOnly{\sporkSubNothing}{\texttt{$\sporks'$;}}\texttt{ for $\sporkx$ in $\sporkloopMode$($\sporkSubRhsOnly{\sporkz_\mathrm{lo}}{\sporkz_\mathrm{next}}$,$\sporkz_\mathrm{hi}$):$\sporks$}, \sporkSubRhsOnly{\sporksigma}{\sporksigma'}, \sporktr^*
+\rangle
+\end{align*}
+\caption[Semantics substitution operator example]{Example expansions of the $\sporkSub{B}{A}$ substitution operator.}
+\label{fig:SporkSubFigure}
+\end{figure}

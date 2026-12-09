@@ -22,10 +22,9 @@ For brevity and to highlight which rules can or cannot yield a changed $\sporksi
 small step reductions $\langle \text{``before''} \rangle \to \langle \text{``after''} \rangle$
 are abbreviated as $\sporkRule{\text{``common''}}$, where ``common'' contains one or more $\sporkSub{B}{A}$ pairs.
 \emph{Syntactically substituting} $B$ for $\sporkSub{B}{A}$ inside ``common'' yields ``before'',
-and syntactically substituting $A$ for $\sporkSub{B}{A}$ inside ``common'' yields ``after''.
+and syntactically substituting $A$ for $\sporkSub{B}{A}$ inside ``common'' yields ``after''
+(Figure~\ref{fig:SporkSubFigure}).
 
-%% TODO add examples of \sporkRule expansion into \langle before \rangle \to \langle after \rangle,
-%% including one with an empty (\sporkSubNothing) side, e.g. C-ForIter.
 The $\sporkSub{B}{A}$ operator is on the meta-language of rules and has no Exo-GPU operator precedence.
 
 The presented semantics are the \emph{parallel semantics};
@@ -35,6 +34,8 @@ disregarding annotations $\sporkwinAnn,\sporktidMap$
 (thus eliminating the need to run collective analysis prior to sequential interpretation),
 and deleting any resulting no-op rules.
 This is always well-defined, as the output $\sporks, \sporksigma$ has no dependence on the trace or deleted annotations.
+
+\input{SporkSubFigure.tex}
 
 \input{UniqueVariableNames.tex}
 \FloatBarrier

@@ -73,11 +73,6 @@
 \definecolor{sporkSubRhsColor}{HTML}{006000}
 \definecolor{sporkSubBoxColor}{HTML}{D8D8D8}
 \newcommand{\sporkRule}[1]{
-  %% {\color{sporkSubLhsColor} \setlength{\fboxrule}{0.9pt}\setlength{\fboxsep}{0.1pt} \boxed{\normalcolor \bullet} }
-  %% \hspace{-2pt}
-  %% \to
-  %% \hspace{-2pt}
-  %% {\color{sporkSubRhsColor} \setlength{\fboxrule}{0.9pt}\setlength{\fboxsep}{0.1pt} \boxed{\normalcolor \bullet} }
   \sporkPaperLink{sec:Semantics}{\hookrightarrow}
   \langle #1 \rangle
 }
@@ -108,6 +103,12 @@
   \sporkPaperLink{sec:Semantics}{\color{lightgray}\blacktriangleright}
   \hspace{-2pt}
   {\color{sporkSubRhsColor} #2}}}
+}
+\newcommand{\sporkSubLhsOnly}[2]{
+  {\color{sporkSubLhsColor} #1}
+}
+\newcommand{\sporkSubRhsOnly}[2]{
+  {\color{sporkSubRhsColor} #2}
 }
 
 \newcommand{\sporkTodoLink}{\sporkRed{TODO link}}
