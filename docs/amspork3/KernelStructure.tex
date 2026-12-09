@@ -15,7 +15,12 @@ The compiler implements a \emph{persistent kernel} strategy, where multiple devi
 
 Each thread is identified with a $\sporktid$ (thread ID), consisting of a \emph{task ID} component and \emph{local thread index} component.
 
-% I'm just info-dumping here but I'm catastrophically out of time and it breaks my heart, it really does.
+% The treatement of thread IDs and collective tiling isn't great in the thesis.
+% There is still more detail than I'd like,
+% but I felt it was important to give the color of the solution in the thesis
+% and I couldn't retain that with more simplification.
+% The details of CollTiling are in the spork_b internal documentation
+% https://github.com/akeley98/spork/tree/main/docs/spork_b
 
 The task ID is simply the tuple of current \texttt{cuda\_tasks}-loop iterator values.
 This abstracts over the specific mapping between device tasks and hardware clusters.
