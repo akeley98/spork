@@ -21,7 +21,8 @@
     {Registers \& warp tile layout};
   \draw [annotation line] ([xshift=1mm]dEnd) -- (dNote.west);
   % Thread pitch of D's leading (yellow) dimension, right of "behavior(" (slightly intruding on
-  % the class name, OK'd by the human), joined to the top of the 4.
+  % the class name), joined to the top of the 4.
+  % David Zhao Akeley 2026-12-09: Approved "slightly intruding on" for space.
   \node (pitchNote) [wg note, anchor=west] at ([xshift=3mm]dFour |- behaviorEnd)
     {\sporkKeyA{Thread Pitch:} 32 (per-warp)};
   \draw [annotation line] ([yshift=1.3ex]dFour) |- (pitchNote.west);
