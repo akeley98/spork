@@ -14,10 +14,12 @@ although we support further sub-partitioning via \texttt{cuda\_threads} loops.
 
 From there, \texttt{with CudaWarps($\sporkz$, $\sporkz$, name=$\sporkwarpName$)}
 restricts its body to run only on the named warp partition,
-with the optional integer parameters further restricting to a sub-range of those warps.
-% LIE: it's more complicated than that.
-% This is only true for a top-level CudaWarps statement.
-% But I can't get into that here.
+with the optional integer parameters further restricting to a sub-range of those warps.\footnote{%
+The situation is more complicated for nested \texttt{with CudaWarps}.
+A nested \texttt{with CudaWarps($\sporkz_\mathrm{lo}$, $\sporkz_\mathrm{hi}$, name=$\sporkwarpName$)}
+statement must have the same $\sporkwarpName$ as the parent,
+and restricts the active threads to those that would be active in one of iterations
+$\sporkz_\mathrm{lo}..\sporkz_\mathrm{hi}-1$ of a \texttt{cuda\_threads($0$, $\sporkz_\mathrm{hi}$, unit=cuda\_warp)} loop.}
 This restriction propagates through to \texttt{cuda\_threads} loops within (Figure~\ref{fig:CudaWarps}).
 
 \input{fig_cudaWarps.tex}
