@@ -17,7 +17,9 @@ Exo's scheduling rewrites verify functional equivalence of $\sporkseqInterp{\spo
 \sporkName{} adds new scheduling operations for parallel and synchronization constructs, but these have no impact in sequential semantics and trivially pass $\sporkseqInterp{\cdot}$-equivalence checks.
 The backend checks apply only to the final procedure $\sporkp_n$, prior to translating to C and CUDA C++.
 Most notably, synchronization checking ensures $\sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$, where $\sporkparInterp{\cdot}$ denotes parallel semantics.
-Transitively, this completes the \emph{chain of equivalence} from $\sporkseqInterp{\sporkp_0} \equiv \cdots \equiv \sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$, guaranteeing that $\sporkp_0$'s behavior is preserved through to the parallel code generated from $\sporkp_n$.
+Transitively, this completes the \emph{chain of equivalence}:
+$\sporkseqInterp{\sporkp_0} \equiv \cdots \equiv \sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$.
+This guarantees that $\sporkp_0$'s behavior is preserved through to the parallel code generated from $\sporkp_n$.
 
 End-to-end functional equivalence (Figure~\ref{fig:RewriteFlow}) relies on these categories of reasoning:
 
