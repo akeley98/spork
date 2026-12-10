@@ -12,7 +12,7 @@ The collective tiling consists of a tuple $(\sporkdim_{\sporkz})_{\sporkz}$
 of \emph{collective dimension descriptors} $\sporkdim: \sporkDim$,
 each consisting of an \emph{extent} $\sporkdimExt_{\sporkz}: \mathbb{N}$,
 a \emph{box size} $\sporkdimBox_{\sporkz}: \mathbb{N}$,
-and an \emph{offset} $\sporkdimOff_{\sporkz}: \sporkSigma \to \mathbb{N}$
+and a \emph{dimension mapping} $\sporkdimMap_{\sporkz}: \sporkSigma \to \mathbb{N}$
 that is an affine function of \texttt{for $\sporkx$ in cuda\_threads} iterator values $\sporksigma(\sporkx)$.
 
 The Cartesian product of the extents gives the point lattice,
@@ -21,19 +21,19 @@ For example, extents $\texttt{clusterDim} \times \texttt{blockDim}$ make the lat
 and extents $\texttt{clusterDim} \times \texttt{blockDim}/32 \times 32$ give lattice points (CTA rank, warp index in CTA, lane).
 % I hate 1-indexing and don't want it in my paper.
 With $(\sporkdim_0, \ldots, \sporkdim_{n-1})$ being the collective tiling,
-the per-dimension offset and box determine (from given $\sporksigma$)
+the per-dimension box and dimension map determine (from given $\sporksigma$)
 the specific ranges of local thread indices selected by $\sporktidMap(\sporksigma)$,
 as follows:
 \begin{align*}
     & \textbf{let } \textgpu{toLocal}(\sporkz_0, \ldots, \sporkz_{n-1}) = \sum_{i=0}^{n-1} \sporkz_i \prod_{j=i+1}^{n-1} \sporkdimExt_j \textbf{ in}
     & \sporkComment{ (lexicographical ordering)} \\
-    & \textbf{let } \textgpu{Range}(i) = \{ \sporkz + \sporkdimOff_i(\sporksigma) \mid \sporkz \in 0..\sporkdimBox_i - 1 \} \textbf{ in}
+    & \textbf{let } \textgpu{Range}(i) = \{ \sporkz + \sporkdimMap_i(\sporksigma) \mid \sporkz \in 0..\sporkdimBox_i - 1 \} \textbf{ in}
     & \sporkComment{ ($i^\text{th}$ dim selected range)} \\
     & \{ \textgpu{toLocal}(\sporkz^*) \mid \sporkz^* \in \textgpu{Range}(0) \times \cdots \times \textgpu{Range}(n-1) \}
 \end{align*}
 Collective analysis of \texttt{cuda\_threads} loops and warp specialization statements takes the collective tiling of the parent scope and deduces a modified collective tiling for the child scope, possibly by
 \begin{itemize}
-  \item Adjustment of a dimension's box size or offset, to account for the subdivision of thread collectives or de-activation of warps.
+  \item Adjustment of a dimension's box size or mapping, to account for the subdivision of thread collectives or de-activation of warps.
   \item \emph{Re-dimensionalization}\footnote{Known as ``domain reshape'' in the codebase, but we regret this name due to confusion with function domains.},
   fissioning a single collective dimension descriptor into two.
   This may be used to produce thread collectives that are discontinuous in local thread indices
