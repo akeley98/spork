@@ -12,10 +12,10 @@ All non-SMEM $\sporkmem$ and $\sporkbarMech$ types give empty traces.
 We implement three SMEM allocators, two for data (either requiring cluster sync or mbarrier synchronization),
 and one for mbarriers (Section~\ref{sec:Mbarriers}).
 All three sub-allocate from their own SMEM pools.
-We currently do not reason about cross-proxy fences (Section~\ref{sec:ProxyFences})
+We currently do not reason about cross-proxy fences (Appendix~\ref{sec:ProxyFences})
 in the SMEM allocators, so we may fail to notice a missing cross-proxy fence
 between a generic proxy memory access and an async proxy memory access to the same physical address,
-when those accesses are via differently-named \sporkName{} arrays.
+when those accesses are via differently named \sporkName{} arrays.
 
 \sporkMainKey{SMEM Data, Cluster Sync:}
 This simple allocator is for SMEM data arrays that are not managed ring buffers.
@@ -28,9 +28,9 @@ may proceed past the free statement until all prior accesses to the array have r
   & \sporkallocTrDetail(\sporkwz, \sporkmem) = () \\
   & \sporkfreeTrDetail(\sporkwz, \sporkmem) =
     \textbf{let } \sporkQtlPre = \{ \texttt{cuda\_in\_order\_ram\_qual} \} \textbf{ in} \\
-  & (
+  & \textbf{(}
       \sporkTrPreAccess(\sporkmutate, \sporkx, \sporkz^*, \{ \sporktid \}, \sporkQtlPre, \varnothing)
-    )_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
+    \textbf{)}_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
 \end{align*}
 
 \sporkMainKey{SMEM Data, mbarrier Sync:}
@@ -59,21 +59,21 @@ and 0 on all other dimensions,
     \}
     \textbf{ in}
   \\
-  & (
+  & \textbf{(}
       \sporkTrPostAccess(
         \sporkmutate, \sporkx, \sporkz^*, \varnothing, \sporkqtlInit,
         \varnothing, \sporkQtlMask, \mathsf{gAwait}(\sporkx[\sporkz^*]))
-    )_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz)} \sporkComment{ ($\sporkqtlInit$ doesn't matter)} \\
+    \textbf{)}_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz)} \sporkComment{ ($\sporkqtlInit$ doesn't matter)} \\
   & \sporkfreeTrDetail(\sporkwz, \sporkmem) =
     \textbf{let }
     \mathsf{gNext}(\sporkx[\sporkz^*]) = \mathsf{guards}(\sporkx[\sporkz^* + \sporkz_\mathrm{off}^*])
     \textbf{ in}
   \\
-  & (
+  & \textbf{(}
       \sporkTrPreAccess(
         \sporkmutate, \sporkx, \sporkz^*, \varnothing, \varnothing,
         \{\sporkPendingAwait(\sporkx_b, \sporkz_b^*, \sporkz_\mathrm{eac} - 1)\}
-    ))_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), (\sporkx_b, \sporkz_b^*) \in \mathsf{gNext}(\sporkx[\sporkz^*])}
+    )\textbf{)}_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), (\sporkx_b, \sporkz_b^*) \in \mathsf{gNext}(\sporkx[\sporkz^*])}
 \end{align*}
 Note there is a $\sporkTrPreAccess$ for each guard, unlike $\sporkTrPostAccess$;
 this is the asymmetry of the earlier ``each'' and ``any'';
@@ -127,28 +127,28 @@ with \texttt{ring\_depth} on the managed ring buffer dimension and 0 on all othe
     \}
     \textbf{ in}
   \\
-  & (
+  & \textbf{(}
       \sporkTrPostAccess(
         \sporkmutate, \sporkx_b, \sporkz_b^*, \varnothing, \sporkqtlInit,
         \varnothing, \sporkQtlMask, \mathsf{gAwait}(\sporkx_b[\sporkz_b^*]))
-    )_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)} \sporkComment{ ($\sporkqtlInit$ doesn't matter)} \\
+    \textbf{)}_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)} \sporkComment{ ($\sporkqtlInit$ doesn't matter)} \\
   & \sporkfreeTrDetail(\sporkwz, \sporkbarMech) =
   \\
-  & (
+  & \textbf{(}
       \sporkTrPreAccess(
         \sporkmutate, \sporkx_b, \sporkz_b^*, \varnothing, \varnothing,
         \{\sporkPendingAwait(\sporkx_b, \sporkz_b^* + \sporkz_\mathrm{off}^*, \sporkz_\mathrm{eac} - 1)\}
-    ))_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)}
+    )\textbf{)}_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)}
 \end{align*}
 However, these traces must be skipped when they reference out-of-bounds array elements,
 so checking has blind spots for head and tail cases: the first and last phase of each physical mbarrier.
 
 For all three allocators,
 we leave as future work to \textbf{(1)} fix the soundness issues
-(failing to enforce proxy fences (Section~\ref{sec:ProxyFences})
+(failing to enforce proxy fences (Appendix~\ref{sec:ProxyFences})
 between aliased accesses via different proxies,
 and the head/tail cases of mbarrier allocation) and
-\textbf{(2)} use the monotonicity of $\sporkConcatEnv$ (Section~\ref{sec:SyncEnvMonotone})
+\textbf{(2)} use the monotonicity of $\sporkConcatEnv$ (Appendix~\ref{sec:SyncEnvMonotone})
 to formalize the ``recurrence''.
 However, because we also advocate for even lower level program representations,
 the need for these SMEM allocator abstractions may vanish.

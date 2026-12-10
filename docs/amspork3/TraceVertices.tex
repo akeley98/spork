@@ -18,7 +18,7 @@ and, \textbf{(b)} pending await sets $\sporkAwIn(\sporktr)$ and $\sporkAwOut(\sp
 They are defined per-trace-event-constructor (Figure~\ref{fig:TraceConstructors}) in Figure~\ref{fig:InOutSets}.
 
 Vertices (and sets of vertices) implicitly coerce to their trace events (and sets of trace events),
-e.g. $\sporkObIn((\sporkz, \sporktr)) = \sporkObIn(\sporktr)$.
+e.g., $\sporkObIn((\sporkz, \sporktr)) = \sporkObIn(\sporktr)$.
 In/out sets lift to sets of trace events by union:
 $\sporkObOut(\sporkTr_a) = \bigcup_{\sporktr \in \sporkTr_a} \sporkObOut(\sporktr)$,
 and likewise for $\sporkObIn$, $\sporkAwIn$, $\sporkAwOut$.

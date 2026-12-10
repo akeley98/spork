@@ -12,13 +12,13 @@
   $\sporkfBehavior : \sporkProc$ & & & instruction behavior (procedure, Figure~\ref{fig:ProcGrammar}) \\
 \midrule
   % In the program syntax
-  $\sporkextern$ & $\Coloneqq$ & \texttt{sin|cos|tan|exp2|log2}... & extern call \\
+  $\sporkextern$ & $\Coloneqq$ & \texttt{sin|cos|tan|exp2|log2}\ldots & extern call \\
   $\sporkcontrol$ & $\Coloneqq$ & \texttt{bool|size|index|stride} & control type \\
-  $\sporkprim$ & $\Coloneqq$ & \texttt{f16|bf16|f32|f64|i8|i16}... & primitive data type \\
-  $\sporkmem$ & $\Coloneqq$ & \texttt{CudaRmem|CudaGmemLinear}... & memory type \\
-  $\sporkspecialWindow$ & $\Coloneqq$ & \texttt{Sm90\_tensorMap(}...\texttt{)} & special window type \\
-  $\sporkbarMech$ & $\Coloneqq$ & \texttt{CudaMbarrier|CudaClusterSync}... & barrier mechanism type \\
-  $\sporkcollUnit : \sporkCollUnit$ & $\Coloneqq$ & \texttt{cuda\_thread}|\texttt{cuda\_warp}... & collective unit \\
+  $\sporkprim$ & $\Coloneqq$ & \texttt{f16|bf16|f32|f64|i8|i16}\ldots & primitive data type \\
+  $\sporkmem$ & $\Coloneqq$ & \texttt{CudaRmem|CudaGmemLinear}\ldots & memory type \\
+  $\sporkspecialWindow$ & $\Coloneqq$ & \texttt{Sm90\_tensorMap(}\ldots\texttt{)} & special window type \\
+  $\sporkbarMech$ & $\Coloneqq$ & \texttt{CudaMbarrier|CudaClusterSync}\ldots & barrier mechanism type \\
+  $\sporkcollUnit : \sporkCollUnit$ & $\Coloneqq$ & \texttt{cuda\_thread}|\texttt{cuda\_warp}\ldots & collective unit \\
   $\sporkloopMode : \sporkLoopMode$ & $\Coloneqq$ & \texttt{Seq}|\texttt{CudaTasks}|\texttt{CudaThreads}($\sporkcollUnit$) & loop mode \\
   $\sporkwarpName$ & & & warp specialization name \\
 \midrule

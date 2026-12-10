@@ -1,7 +1,7 @@
 % Style: call a spade a spade and just own the AI usage.
 % Avoid constant hedges that there's "human oversight", "under human control" and so on.
 
-\sporkSection{AI Usage}{sec:AI}
+\sporkSection{Appendix: AI Usage}{sec:AI}
 
 \sporkMainKey{Language Design \& Compiler:}
 The vast majority of the language design and compiler code
@@ -23,7 +23,7 @@ The major AI contributions are:
   \item Implementing mbarrier arrive counts and the current forward-progress check (Section~\ref{sec:Mbarriers})
     in the C++ synchronization checker.
   \item Refactoring the \texttt{with CudaWarps} lowering code (Section~\ref{sec:WarpSpecialization})
-    and proxy fence codegen (Section~\ref{sec:ProxyFences}).
+    and proxy fence codegen (Appendix~\ref{sec:ProxyFences}).
     To our knowledge, the previous human implementation was correct, but hard to explain.
   \item Identifying that our human-written handling of \texttt{wgmma}'s \texttt{scale\_d} flag (zero-init) was incorrect,
     and designing and implementing new \sporkName{} instruction wrappers for \texttt{wgmma} instructions
@@ -50,7 +50,7 @@ however, we used AI to informally test the checking code by authoring
 \sporkMainKey{Figures \& Captions:}
 Almost all figures and captions are generated with AI,
 excluding grammar (Section~\ref{sec:Grammar}),
-semantics (Section~\ref{sec:Semantics}),
+semantics (Appendix~\ref{sec:Semantics}),
 and figures reporting results (Section~\ref{sec:Results}).
 Figure~\ref{fig:Sm80ncu} shows genuine profiler results,
 but was recolored with GIMP and AI-generated commands.

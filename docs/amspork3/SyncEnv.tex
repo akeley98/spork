@@ -14,7 +14,7 @@ $\sporkvPost$ and taking the union of all such vertices' outbound sets
 (Figure~\ref{fig:EnvVisGrows}).
 Then, whether a new vertex $\sporkvert$ is reachable from $\sporkvPost$ is immediately known
 from testing for intersection between $\sporkvert$'s inbound sets and said union.
-This correspondence is $\sporktoEnvTotal$ (Section~\ref{sec:SyncEnvTotal}),
+This correspondence is $\sporktoEnvTotal$ (Appendix~\ref{sec:SyncEnvTotal}),
 and this union, along with the $\sporkQtlMask$ of the vertex, is a \emph{visibility record}:
 \begin{align}
     \sporkenvVis: \sporkEnvVis &\Coloneqq (\sporkOb_v, \sporkAw_v, \sporkQtlMask)
@@ -38,7 +38,7 @@ We ultimately drop the trace graph entirely in favor of $\sporkenv$
 ($\sporktoEnvTotal$ is only an intermediate proof step).
 In this section, we'll define $\sporkenv$ and $\sporkConcatEnv$
 as semantics-preserving drop-in replacements for $\sporktr^*$ and $\sporkConcatChk$;
-i.e., alternative semantics (Section~\ref{sec:Semantics})
+i.e., alternative semantics (Appendix~\ref{sec:Semantics})
 with $\sporktr^*$ and $\sporkConcatChk$ replaced with $\sporkenv$ and $\sporkConcatEnv$
 will get stuck on an input program iff said program gets stuck with the original semantics.
 

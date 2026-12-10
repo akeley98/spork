@@ -47,10 +47,10 @@ We infer the PTX docs \cite{ptx} address this with
 ``For each primary phase of the mbarrier object,
 at least one [successful await]
 % \emph{test\_wait} or \emph{try\_wait}
-operation must be performed ...  % which returns True for waitComplete
+operation must be performed \ldots  % which returns True for waitComplete
 before an arrive-on operation in the subsequent primary phase''.
 The \sporkName{} SMEM allocator imposes synchronization obligations to check this requirement
-(Section~\ref{sec:SmemAppendix}),
+(Appendix~\ref{sec:SmemAppendix}),
 although here we have a safety-checking blind spot as we do not reason
 about safety between different array allocations aliased to the same physical mbarrier.
 Also, as mentioned in Section~\ref{sec:TmaLimitations},

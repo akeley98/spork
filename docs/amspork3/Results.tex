@@ -1,7 +1,7 @@
 \sporkSection{Results}{sec:Results}
 
 We implemented GEMM kernels for the \texttt{sm\_80} and \texttt{sm\_90a} architectures,
-as well as a port of ThunderKittens' \texttt{sm\_90a} causal and non-causal forward flash attention kernels \cite{thunderkittens:mha_h100, shah2024flashattention3fastaccurateattention}.
+as well as a port of ThunderKittens' \texttt{sm\_90a} causal and non-causal forward FlashAttention kernels \cite{thunderkittens:mha_h100, shah2024flashattention3fastaccurateattention}.
 For GEMM, we compared against the \texttt{cublasSgemm} and \texttt{cublasSgemmStridedBatched} functions \cite{cublas},
 and for attention, we compared against the ThunderKittens original.
 We used an \texttt{NVIDIA RTX A5000 Laptop GPU} (\texttt{sm\_80}-compatible)
@@ -40,18 +40,18 @@ We created a ping-pong variant of the \texttt{bf16} GEMM kernel,
 also scheduled from a simple baseline GEMM (Figure~\ref{fig:Sm90aPingPongPlots}).
 Here we ran into some expressivity issues with \sporkName{},
 including having to specialize specifically for \texttt{K=512}.
-We discuss cooperative vs. ping-pong scheduling, and the \texttt{K=512} limit, in Section~\ref{sec:PingPongAppendix}.
+We discuss cooperative vs. ping-pong scheduling, and the \texttt{K=512} limit, in Appendix~\ref{sec:PingPongAppendix}.
 
 \input{Sm80Plots.tex}
 
 \sporkMainKey{\texttt{sm\_80} GEMM:}
 These kernels accelerate GEMM with 16-byte \texttt{cp.async} and warp-tile \texttt{mma} instructions.
 Unlike the \texttt{sm\_90a} GEMM kernel,
-we directly wrote the fully-optimized kernel, without scheduling rewrites.
+we directly wrote the fully optimized kernel, without scheduling rewrites.
 This loses automated protection against dataflow logic bugs,
 but still retains \sporkName{}'s instruction usage and synchronization checking.
 
-The \sporkName{} kernel had notably lower performance than CUBLAS  (Figure~\ref{fig:Sm80Plots}).
+The \sporkName{} kernel had notably lower performance than cuBLAS  (Figure~\ref{fig:Sm80Plots}).
 Although we were successful in our core goals of imperative program representation,
 explicit synchronization,
 and explicit accelerator instruction usage,

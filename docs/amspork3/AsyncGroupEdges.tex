@@ -16,6 +16,10 @@
     edge label/.style={inner sep=0.5mm, text=sporkBlueFg},
   }
   \newcommand{\obGap}{0.8pt}
+  % David Zhao Akeley 2026-12-09: Using sans-serif subscript for consistency with 26.tex slides,
+  % which themselves use sans-serif here for screen legibility.
+  % This is itself inconsistent (as the slides don't *always* use sans-serif, for other symbols),
+  % but I'll defer to later/forever.
   \newcommand{\qA}{\sporkqtl_\mathsf{A}}
   \newcommand{\qIo}{\sporkqtl_\mathsf{io}}
   \newcommand{\pa}[1]{\sporkPendingAwait(\sporkx, \sporkz^*, #1)}

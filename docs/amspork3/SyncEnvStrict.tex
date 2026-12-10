@@ -8,7 +8,7 @@ We write $\sporkenvVis_s \sporksqVis \sporkenvVis_p$ to mean that $\sporkenvVis_
   \sporkQtlMask[s] \subseteq \sporkQtlMask[p]
   \label{eq:sqVis}
 \end{equation}
-The intuition is that the $\sporkConcatEnv\sporkTrPreAccess$ check (Equation~\ref{eq:envConcatPre}) cannot have the $\sporksyncsWith$ requirement fail for $\sporkenvVis_p$ if it already cannot fail for the subset $\sporkenvVis_s$ since the requirement is entirely based on non-empty intersection tests.
+The intuition is that the $\sporkConcatEnv\sporkTrPreAccess$ check (equation~\ref{eq:envConcatPre}) cannot have the $\sporksyncsWith$ requirement fail for $\sporkenvVis_p$ if it already cannot fail for the subset $\sporkenvVis_s$ since the requirement is entirely based on non-empty intersection tests.
 
 Similarly, $\sporkenv_s \sporksqEnv \sporkenv_p$ means $\sporkenv_s$ is at least as strict as $\sporkenv_p$.
 Define this as
@@ -20,5 +20,5 @@ Define this as
   \label{eq:sqEnv}
 \end{align}
 The naming is also based on the fact that $\sporkenv_p \sporkConcatEnv \sporktr$
-won't fail if a stricter $\sporkenv_s \sporkConcatEnv \sporktr$ doesn't fail (Section~\ref{sec:SyncEnvMonotone}).
-We note that $\sporkenv_p \subseteq \sporkenv_s$ trivially implies $\sporkenv_s \sporksqEnv \sporkenv_p$ ($p,s$ are transposed!), and that $\varnothing$ is the most permissive (i.e. least strict) $\sporkenv$ possible.
+won't fail if a stricter $\sporkenv_s \sporkConcatEnv \sporktr$ doesn't fail (Appendix~\ref{sec:SyncEnvMonotone}).
+We note that $\sporkenv_p \subseteq \sporkenv_s$ trivially implies $\sporkenv_s \sporksqEnv \sporkenv_p$ ($p,s$ are transposed!), and that $\varnothing$ is the most permissive (i.e., least strict) $\sporkenv$ possible.

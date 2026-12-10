@@ -19,7 +19,7 @@ Claim: $\sporkenv_s \sporksqEnv \sporkenv_p \land (\sporkenv_s, \sporktr) \in \t
 % David Zhao Akeley 2026-11-12: I checked this against the \sporkConcatEnv definition and it's correct.
 % Approved by David Zhao Akeley 2026-11-14, from reading 9b419896fbb03f2abe70111231b31e17624ce323 (witness terminology update)
 
-Note the conclusion implicitly also claims $(\sporkenv_p, \sporktr) \in \textrm{dom}(\sporkConcatEnv)$, i.e. a less strict environment never gets stuck where a stricter one does not; we prove this too.
+Note the conclusion implicitly also claims $(\sporkenv_p, \sporktr) \in \textrm{dom}(\sporkConcatEnv)$, i.e., a less strict environment never gets stuck where a stricter one does not; we prove this too.
 
 \sporkMainKey{Preliminary (monotone $\sporksyncsWith$):}
 If $\sporkenvVis_s \sporksqVis \sporkenvVis_p$ and $\sporksyncsWith(\sporkenvVis_s, \sporktr)$, then $\sporksyncsWith(\sporkenvVis_p, \sporktr)$.

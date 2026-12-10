@@ -24,6 +24,10 @@
     \node (#1-in) [tr ob, anchor=east] at ([xshift=-\trObGap]#1.west) {#4};
     \node (#1-out) [tr ob, anchor=west] at ([xshift=\trObGap]#1.east) {#5};}
   \newcommand{\cTid}{\sporktid}
+  % David Zhao Akeley 2026-12-09: Using sans-serif subscript for consistency with 26.tex slides,
+  % which themselves use sans-serif here for screen legibility.
+  % This is itself inconsistent (as the slides don't *always* use sans-serif, for other symbols),
+  % but I'll defer to later/forever.
   \newcommand{\cTidCTA}{\sporkTid_\mathsf{CTA}}
   \newcommand{\cqA}{\sporkViolet{\ensuremath{\sporkqtl_\mathsf{A}}}}
   \newcommand{\cqIo}{\sporkYellow{\ensuremath{\sporkqtl_\mathsf{io}}}}
@@ -73,7 +77,7 @@
 A thread $\sporktid \in \sporkTid_\mathsf{CTA}$ issues an async copy, followed by various synchronization.
 We show the correspondence between the trace graph (left) and the reachable vertices' $\sporkObOut$ union (right).
 More precisely, the $n^\mathit{th}$ entry in the right column shows $\sporkvVis(\sporktr^*_n, \sporkvPost)$
-(Section~\ref{sec:SyncEnvTotal}), where $\sporktr^*_n$ is the first $n$-many trace events depicted.
+(Appendix~\ref{sec:SyncEnvTotal}), where $\sporktr^*_n$ is the first $n$-many trace events depicted.
 Pending awaits are omitted for this example.
 }
 \label{fig:EnvVisGrows}

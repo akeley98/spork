@@ -22,16 +22,16 @@
   \forall i \in 1..n. Z_i = \textrm{Wrange}(\sporkcz_i)
 }
 {
-  \sporkWunroll(\sporkx[\sporkcz_1, ..., \sporkcz_n]) = \{\sporkx\} \times (Z_1 \times ... \times Z_n)
+  \sporkWunroll(\sporkx[\sporkcz_1, \ldots, \sporkcz_n]) = \{\sporkx\} \times (Z_1 \times \ldots \times Z_n)
 }
 \quad
 \sporkWvalues: \overset{z}{W}^* \times \sporkSigma \to \mathcal{P}(\sporkX \times \sporkZ^* \times \mathbb{R}) \\
 \inferrule*[right=\sporkWValues]{
-  \{ (\sporkx_1, \sporkz_1^*) ... (\sporkx_n, \sporkz_n^*) \} = \sporkWunroll(\sporkwz^*) \\
+  \{ (\sporkx_1, \sporkz_1^*) \ldots (\sporkx_n, \sporkz_n^*) \} = \sporkWunroll(\sporkwz^*) \\
   \forall i \in 1..n. \sporkr_i = \sporksigma(\sporkx_i, \sporkz_i^*)
 }
 {
-  \sporkWvalues(\sporkwz^*, \sporksigma) = \{ (\sporkx_1, \sporkz_1^*, \sporkr_1) ... (\sporkx_n, \sporkz_n^*, \sporkr_n) \}
+  \sporkWvalues(\sporkwz^*, \sporksigma) = \{ (\sporkx_1, \sporkz_1^*, \sporkr_1) \ldots (\sporkx_n, \sporkz_n^*, \sporkr_n) \}
 }
 \end{mathpar}
 \caption[Window unroll helper]{Window unroll helper ($\sporkWunroll$, $\sporkWvalues$)}

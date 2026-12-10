@@ -1,7 +1,7 @@
 \sporkSubsection{SMEM Allocators}{sec:SmemAllocators}
 
 The SMEM allocators present particular challenges.
-Differently-named SMEM arrays may be \emph{aliased} onto the same underlying physical memory if their lifetimes are disjoint
+Differently named SMEM arrays may be \emph{aliased} onto the same underlying physical memory if their lifetimes are disjoint
 (at least ostensibly, reasoning with sequential semantics).
 This risks race conditions between accesses via \emph{different names} to the same underlying shared memory.
 

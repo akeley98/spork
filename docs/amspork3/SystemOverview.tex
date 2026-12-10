@@ -37,7 +37,7 @@ while the backend checks, which check instruction data layout and threads, ensur
 The two backend checks (from Exo and \sporkName{}, respectively, Section~\ref{sec:InstrSpec}) and unification together prevent \emph{instruction logic bugs}.
 
 \sporkMainKey{Collective Analysis:}
-This backend check ensures the compiled $\sporkp_n$ procedure's parallel loops are actually implementable (e.g. no warp-loops at thread scope) and deduces the per-scope $\sporktidMap$ (Section~\ref{sec:CollAnalysis}).
+This backend check ensures the compiled $\sporkp_n$ procedure's parallel loops are actually implementable (e.g., no warp-loops at thread scope) and deduces the per-scope $\sporktidMap$ (Section~\ref{sec:CollAnalysis}).
 This sets the stage for the instruction thread checks and synchronization check.
 
 \sporkMainKey{Synchronization Check:} Since parallel loops and synchronization statements are ignored during rewrites, synchronization checking must ensure that their usage is valid and does not alter observed procedure outputs or introduce race conditions.

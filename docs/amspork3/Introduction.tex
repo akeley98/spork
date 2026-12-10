@@ -1,20 +1,20 @@
 \sporkSection{Introduction}{sec:Introduction}
 
-Starting with Tensor Cores introduced in NVIDIA's Volta generation of GPUs \cite{V100}, the menu of tensor-specialized features in NVIDIA GPUs has expanded to encompass automated bulk movement of multidimensional data, distributed shared memory, and new asynchronous tensor cores supporting large-scale (up to $64 \times 256$) matrix accumulation in a single instruction \cite{ptx}.
+Starting with Tensor Cores introduced in NVIDIA's Volta generation of GPUs \cite{V100}, the menu of tensor-specialized features in NVIDIA GPUs has expanded to encompass automated bulk movement of multidimensional data, distributed shared memory, and new asynchronous Tensor Cores supporting large-scale (up to $64 \times 256$) matrix accumulation in a single instruction \cite{ptx}.
 This poses ever-increasing challenges for authoring correct, top-performing CUDA code.
 Not only must algorithms be rewritten to migrate work from traditional SIMT-style code to target these specialized instructions, but also, these instructions expose explicit out-of-order instruction execution to the programmer, moving synchronization that was traditionally the responsibility of the hardware (e.g., through scoreboarding) to the programmer.
 
 High-level kernel programming languages, such as Triton \cite{triton}, provide a popular approach for taming this complexity.
-Triton's tile-based, automatically-parallelized programming model reduces the risk of programmer error by moving responsibility for correct usage of bulk data movement and synchronization instructions into the compiler.
+Triton's tile-based, automatically parallelized programming model reduces the risk of programmer error by moving responsibility for correct usage of bulk data movement and synchronization instructions into the compiler.
 However, in practice, groundbreaking algorithms, such as the original FlashAttention 3 \cite{shah2024flashattention3fastaccurateattention}, are often written directly in CUDA C++ for greater control.
 On the one hand, CUDA C++ provides direct control over features such as asynchronous data movement and warp specialization required for optimal GPU usage.
 On the other hand, CUDA C++ exposes programmers to a variety of potential bugs, which we broadly categorize as:
 \vspace{-0.2em}
 \begin{enumerate}
-    \item \emph{Dataflow Logic Bugs}: Program optimization usually requires changing the storage or computation order of intermediate values, e.g. caching data in a faster memory, or reordering instructions to hide latency.
+    \item \emph{Dataflow Logic Bugs}: Program optimization usually requires changing the storage or computation order of intermediate values, e.g., caching data in a faster memory, or reordering instructions to hide latency.
     A flawed optimization, such as an indexing bug in copying a tile, or exchanging two statements that don't commute safely, can change the functional behavior of the program.
     \item \emph{Instruction Logic Bugs}: Accelerator instructions won't work as intended if not used as specified by the hardware vendor, or if the programmer misunderstands the functionality of the instruction.
-    For example, \texttt{wgmma} tensor core instructions require data in a certain input format and uniform execution by a full warpgroup (128 aligned threads).
+    For example, \texttt{wgmma} Tensor Core instructions require data in a certain input format and uniform execution by a full warpgroup (128 aligned threads).
     \item \emph{Inter-Thread Synchronization Bugs}: Garden-variety synchronization bugs involve two threads accessing the same memory location (with one access being a mutation) without ordering enforced by synchronization.
     \item \emph{Intra-Thread Synchronization Bugs}: If one thread issues an asynchronous (async) instruction, and that \emph{same thread} later issues another instruction (async or not) that operates on the same memory location, overlapped or reordered instruction execution can undermine correctness.
     These instructions require usage of specialized barrier instructions
@@ -25,7 +25,7 @@ On the other hand, CUDA C++ exposes programmers to a variety of potential bugs, 
 \vspace{-0.3em}
 
 Our goal is to provide a programming model that gives CUDA-like control \emph{without} accepting the risk of these bugs as a fact of life.
-Existing CUDA C++ libraries such as CuTe \cite{cute} and ThunderKittens \cite{thunderkittens} provide close-to-the-metal abstractions that minimize the risk of logic bugs, particularly data movement and instruction input format bugs; however, none of them support large-scale automated correctness checking (e.g. race freedom) of arbitrary input programs.
+Existing CUDA C++ libraries such as CuTe \cite{cute} and ThunderKittens \cite{thunderkittens} provide close-to-the-metal abstractions that minimize the risk of logic bugs, particularly data movement and instruction input format bugs; however, none of them support large-scale automated correctness checking (e.g., race freedom) of arbitrary input programs.
 
 We briefly clarify our dual goals of \emph{control} and \emph{correctness checking}.
 By ``control'' we mean that programs are written in an imperative style, with the fundamental elements being
@@ -33,7 +33,7 @@ By ``control'' we mean that programs are written in an imperative style, with th
 \emph{loop nests} (both sequential and parallel),
 \emph{user-chosen accelerator instruction usage},
 and \emph{user-inserted synchronization} (including split barriers).
-By ``correctness checking'', we mean not only that the program avoids certain incorrect behavior (e.g. data races or incorrect instruction usage),
+By ``correctness checking'', we mean not only that the program avoids certain incorrect behavior (e.g., data races or incorrect instruction usage),
 but that it is functionally equivalent to a baseline \emph{algorithm}.
 Although the primary contribution of \sporkName{} is automated synchronization checking of programs written with explicit usage of CUDA accelerator instructions,
 this checking is only necessary, not sufficient, for guaranteeing functional equivalence;
@@ -43,16 +43,16 @@ As a starting point for the \sporkName{} approach to correctness checking, we po
 We define program behavior using standard sequential semantics, treating language features for synchronization and parallelism---including barrier statements and parallel for-loops across CUDA thread hierarchies---as metaphorical \emph{annotations} on sequential code.
 This design provides two key benefits: programmers can intuitively reason about code without hidden asynchronous side effects, and more importantly, compilers can verify whether synchronizations are legal; that is, they can verify these annotations do not alter the program behavior relative to its baseline sequential interpretation.
 
-The \sporkName{} program, interpreted sequentially, serves as a semantic baseline---defining \emph{what} the user intends to compute. Parallelism annotations specify \emph{which threads} (and potentially what explicitly-asynchronous instructions) execute which statement instances, while synchronization constructs specify \emph{how} the user intends to uphold baseline behavior.
+The \sporkName{} program, interpreted sequentially, serves as a semantic baseline---defining \emph{what} the user intends to compute. Parallelism annotations specify \emph{which threads} (and potentially what explicitly asynchronous instructions) execute which statement instances, while synchronization constructs specify \emph{how} the user intends to uphold baseline behavior.
 This raises a question: for parallelism, what degree of safety and control does \sporkName{} provide?
-We define safety as \emph{sequential-parallel equivalence}--ensuring that the parallel interpretation of a program matches the sequential one.
+We define safety as \emph{sequential-parallel equivalence}---ensuring that the parallel interpretation of a program matches the sequential one.
 Parallelism is explicitly controlled by the programmer's annotations, rather than being hidden and automated by the compiler.
 The \sporkName{} compiler's role is limited to \emph{verifying} that the user-provided synchronization ensures equivalence.
 The current implementation is restricted to verifying this for a user-provided selection of concrete input tensor sizes.
 
 Through collective analysis (Section~\ref{sec:CollAnalysis}), we annotate statements and expressions with a \emph{thread mapping} $\sporktidMap$, specifying which thread(s) execute each statement or expression instance.
-This enables static analysis of the thread assignment counts, ensuring instructions with thread convergence requirements (e.g. warp MMA) are used correctly (Section~\ref{sec:InstrSpec}).
-To ensure sequential-parallel equivalence, we analyze program traces consisting of memory read, memory mutate, and synchronization events, with trace events recording \emph{observers} (Section~\ref{sec:TraceIntro}) encoding the thread(s) and possibly-asynchronous instructions responsible for the event.
+This enables static analysis of the thread assignment counts, ensuring instructions with thread convergence requirements (e.g., warp MMA) are used correctly (Section~\ref{sec:InstrSpec}).
+To ensure sequential-parallel equivalence, we analyze program traces consisting of memory read, memory mutate, and synchronization events, with trace events recording \emph{observers} (Section~\ref{sec:TraceIntro}) encoding the thread(s) and possibly asynchronous instructions responsible for the event.
 We analyze traces with \emph{synchronization environment} semantics (Section~\ref{sec:SyncEnv}) where data variables store access histories (reads and mutations) with their thread and async instruction \emph{visibility}, rather than numeric values.
 Synchronization events become meaningful in the synchronization environment, conditionally expanding the visibility of all prior recorded accesses.
 
@@ -62,8 +62,8 @@ Treating parallel constructs as annotations over a sequential semantic baseline 
 
 Combining Exo's pre-existing checked rewrite rules with \sporkName{}'s new language features and synchronization checking,
 we created an \texttt{sm\_90a} GEMM kernel,
-which achieved CUBLAS-like performance (over 70\% of theoretical peak) for large problem sizes (Section~\ref{sec:Results}).
+which achieved cuBLAS-like performance (over 70\% of theoretical peak) for large problem sizes (Section~\ref{sec:Results}).
 However, for our other evaluations (smaller GEMM sizes, \texttt{sm\_80} GEMM, and a re-implementation of ThunderKittens' attention kernel
 \cite{shah2024flashattention3fastaccurateattention, thunderkittens:mha_h100}),
 we found that \sporkName{} had limitations in rewrite expressivity,
-and limitations expressing micro-optimizations (e.g. pointer arithmetic simplification, uniform register usage).
+and limitations expressing micro-optimizations (e.g., pointer arithmetic simplification, uniform register usage).

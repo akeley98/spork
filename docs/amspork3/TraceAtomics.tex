@@ -7,8 +7,8 @@ Not always: we model generic proxy and async proxy atomic accesses with differen
 (Section~\ref{sec:Qtl}),
 under the conservative reading that atomicity is not guaranteed if the accesses are not in the same proxy.
 }
-partially parallel ordered
--- regardless of whether an actual ordering is implemented --
+partially parallel ordered---%
+regardless of whether an actual ordering is implemented---%
 and then informally reason that this is not observable if
 \textbf{(1)} the atomic returns no result,
 which is the case for \sporkName{} atomic instructions and
@@ -53,6 +53,6 @@ avoiding implicit synchronization with other threads (Figure~\ref{fig:AtomicEdge
 We currently model only device-scope atomics (full single GPU),
 which matches the project scope of executing kernels on a single GPU.
 If we were to expand to multiple devices,
-or model smaller-scope atomics (e.g. CTA scope),
+or model smaller-scope atomics (e.g., CTA scope),
 then the use of the entire $\sporkTid$ set in $\sporkTid \times \sporkQtlAtom$
 would have to be replaced with a more precise set.

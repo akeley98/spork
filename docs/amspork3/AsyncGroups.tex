@@ -1,13 +1,13 @@
 \sporkSubsection{Async Groups}{sec:AsyncGroups}
 
 Async groups are used solely to wait for previous async instructions issued in the same thread.
-CUDA programmers use a pair of \texttt{commit\_group} and \texttt{await\_group}
+CUDA programmers use a pair of \texttt{commit\_group} and \texttt{wait\_group}
 instructions to do this wait
 (with the instructions specialized for the category of async instruction targetted).
 
 % CUDA doesn't seem to really name the integer parameter so I just use my own.
-An \texttt{await\_group} instruction takes an integer $\sporkz_\mathrm{lag}$ parameter.
-When a thread executes an \texttt{await\_group} instruction,
+An \texttt{wait\_group} instruction takes an integer $\sporkz_\mathrm{lag}$ parameter.
+When a thread executes an \texttt{wait\_group} instruction,
 it waits for all correct-category async instructions that were issued by the thread
 before an issued \texttt{commit\_group} instruction,
 \emph{except} for the most recent $\sporkz_\mathrm{lag}$-many \texttt{commit\_group}s.
@@ -44,7 +44,7 @@ For a given $\sporkx[\sporkz^*]$ of async-group mechanism,
     (Figure~\ref{fig:InOutSets}, Figure~\ref{fig:SyncTraceSemantics}, $\sporkTrArriveRule$).
 \\\textbf{(4)}
     With $n$ being the arrive count of $\sporkx[\sporkz^*]$
-    (i.e. after $n$-many arrives on $\sporkx[\sporkz^*]$),
+    (i.e., after $n$-many arrives on $\sporkx[\sporkz^*]$),
     an await on $\sporkx[\sporkz^*]$ will generate a $\sporkTrAwait$ event with
     inbound pending await set
     $\{ \sporkPendingAwait(\sporkx, \sporkz^*, n - \sporkz_\mathrm{lag} - 1) \}$

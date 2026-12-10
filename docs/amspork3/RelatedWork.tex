@@ -34,7 +34,7 @@ While these libraries are effective engineering toolkits, they do not provide sa
 
 Achieving both peak performance and safety remains a fundamental challenge.
 Existing approaches either provide limited safety guarantees or lack support for modern GPU features.
-For instance, Descend~\cite{descend} introduces Rust-like borrow checking to ensure race freedom but does not support key GPU features such as tensor cores and split barriers.
+For instance, Descend~\cite{descend} introduces Rust-like borrow checking to ensure race freedom but does not support key GPU features such as Tensor Cores and split barriers.
 The aforementioned C++ libraries are practical tools,
 but none provide automated checking of correct dataflow, thread convergence, or synchronization.
 %
@@ -75,7 +75,7 @@ In contrast, GPUs expose \emph{explicit data- and instruction-parallelism} to so
 Unlike traditional CPUs and accelerators that maintain the illusion of sequential execution through their frontend, modern GPUs shift this responsibility entirely to software.
 %
 For Exo, this shift requires reasoning about parallel execution at a deeper level than simple fork-join loops,
-and bridging between fundamentally sequential semantics and a highly-asynchronous hardware reality.
+and bridging between fundamentally sequential semantics and a highly asynchronous hardware reality.
 %
 We address this fundamental challenge through two key contributions. First, we extend Exo's grammar and scheduling language to expose user-controlled parallel loops and synchronization features.
 Second, we provide safety guarantees by establishing sequential-parallel equivalence through synchronization checking for concrete problem sizes (Section~\ref{sec:SyncEnv}).

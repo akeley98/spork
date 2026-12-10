@@ -16,21 +16,21 @@ For example, $\sporkcollUnit=\,$\texttt{cuda\_warp} denotes contiguous 32-thread
 
 Each loop body, conditional branch, \texttt{with}-block, or procedure defines a \emph{program scope}.
 As part of \emph{collective analysis} (Section~\ref{sec:CollAnalysis}), we deduce a per-scope \emph{thread mapping} $\sporktidMap: \sporkSigma \to \mathcal{P}(\sporkTid)$.
-This describes a mapping between the control variable values and the \emph{thread collective} (set of threads) assigned to execute statement instances in the scope (i.e. which threads execute which loop iterations).
+This describes a mapping between the control variable values and the \emph{thread collective} (set of threads) assigned to execute statement instances in the scope (i.e., which threads execute which loop iterations).
 We say that a scope is a $\sporkcollUnit$-scope when $\sporkcollUnit$ accurately describes the thread sets produced by the mapping.
-In Figure~\ref{fig:ScopeExample}, the outermost parallel loop \texttt{cuda\_tasks(0,37)} creates \texttt{scope-1} (which is a cluster scope, and, assuming \texttt{clusterDim=1}, also a CTA scope); nesting \texttt{cuda\_threads(..., unit=\texttt{cuda\_warp})} creates \texttt{scope-2} (warp scope); and nesting \texttt{cuda\_threads(..., unit=\texttt{cuda\_thread})} creates \texttt{scope-3} (single-thread scope).
+In Figure~\ref{fig:ScopeExample}, the outermost parallel loop \texttt{cuda\_tasks(0,37)} creates \texttt{scope-1} (which is a cluster scope, and, assuming \texttt{clusterDim=1}, also a CTA scope); nesting \texttt{cuda\_threads($\ldots$, unit=\texttt{cuda\_warp})} creates \texttt{scope-2} (warp scope); and nesting \texttt{cuda\_threads($\ldots$, unit=\texttt{cuda\_thread})} creates \texttt{scope-3} (single-thread scope).
 Statement instances in \texttt{scope-3} are executed by one thread.
 
 We inherit from Exo the requirement of \emph{control-data separation}.
 Variables of boolean, size, or index (loop iterator) type are of $\sporkcontrol$ type.
-All others (including the contents of arrays) are of a data type (e.g. \texttt{bf16}).
+All others (including the contents of arrays) are of a data type (e.g., \texttt{bf16}).
 This restriction stems from Exo's rewrites,
 and the real synchronization checking implementation relies on this,
 but the synchronization environment semantics (Section~\ref{sec:SyncEnv}) do not depend on this restriction.
 
 % Say only "deterministic", never "sequential",
 % unless specifically referring to the sequential semantics (i.e. no trace).
-All statements and expressions are given deterministic small-step semantics (Section~\ref{sec:Semantics}).
+All statements and expressions are given deterministic small-step semantics (Appendix~\ref{sec:Semantics}).
 Rules define steps of the form $\langle \sporks_1, \sporksigma_1, \sporktr^*_1 \rangle \to \langle \sporks_2, \sporksigma_2, \sporktr^*_2 \rangle$; the 3-tuples consist of a \emph{statement}, a \emph{value environment} giving the numeric values of array elements, and a \emph{trace} consisting of a sequence of memory access (read/mutate) events and synchronization events ascribed to certain threads.  % Forget about observers/qtl until next full section.
 The semantics for parallel and asynchronous constructs in \sporkName{} are similar to the \emph{serial projection} in Cilk
 \cite{Cilk5, OpenCilk:serial-projection}
@@ -39,7 +39,7 @@ in that their effects on $\sporksigma$ (value environment) are defined identical
 Consider sequential and parallel loops,
 which are distinguished by $\sporkloopMode$ alone.
 The step and done rules for parallel loops and sequential loops are the same
-(Section~\ref{sec:Semantics}, Figure~\ref{fig:ControlSemantics})
+(Appendix~\ref{sec:Semantics}, Figure~\ref{fig:ControlSemantics})
 and the computed value environment $\sporksigma$ has no dependence on $\sporkloopMode$.
 The trace alone ``remembers'' the parallelism (indirectly, due to parallel loops influencing the deduced $\sporktidMap$), and is analyzed for correct synchronization.
 Specifically, traces are constructed using the \emph{checked trace concatenation operator} $\sporkConcatChk$ (Section~\ref{sec:TraceConcatChk}), which causes the stepping to get stuck upon attempting to append a trace event that risks violating sequential-parallel equivalence.
@@ -47,7 +47,7 @@ In spite of the determinism, we call the full semantics presented \emph{parallel
 For the purposes of reasoning about rewrites, we define \emph{sequential semantics}, which are identical except for the omission of the trace and associated risk of failed trace concatenation.
 
 % This is kind of presented without justification for now.
-We say that a procedure (with statement body $\sporks$) satisfies sequential-parallel equivalence for a given input environment $\sporksigma$ when its \emph{sequential interpretation} -- $\langle \sporks, \sporksigma \rangle$ fully stepped under sequential semantics -- and its \emph{parallel interpretation} -- $\langle \sporks, \sporksigma, () \rangle$ fully stepped under parallel semantics -- either both get stuck or both step to completion (if neither gets stuck, the output $\sporksigma'$ will trivially be identical, and the parallel interpretation recorded no equivalence-violating trace events).
+We say that a procedure (with statement body $\sporks$) satisfies sequential-parallel equivalence for a given input environment $\sporksigma$ when its \emph{sequential interpretation}---$\langle \sporks, \sporksigma \rangle$ fully stepped under sequential semantics---and its \emph{parallel interpretation}---$\langle \sporks, \sporksigma, () \rangle$ fully stepped under parallel semantics---either both get stuck or both step to completion (if neither gets stuck, the output $\sporksigma'$ will trivially be identical, and the parallel interpretation recorded no equivalence-violating trace events).
 
 \input{SystemOverview.tex}
 

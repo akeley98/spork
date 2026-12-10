@@ -10,7 +10,7 @@ supports only concrete problem sizes and limits compiler performance.
 
 We further noted issues stemming from limitations of the Exo rewrite language:
 unsafe rewrites for TMA (Section~\ref{sec:TmaLimitations}),
-concrete problem size limitations (Section~\ref{sec:PingPongAppendix}),
+concrete problem size limitations (Appendix~\ref{sec:PingPongAppendix}),
 and limited ability to optimize computations on $\sporkcontrol$-typed values
 due to control-data separation (Section~\ref{sec:Results}, Figure~\ref{fig:Sm80ncu}).
 
@@ -18,7 +18,7 @@ With the advent of LLM-generated program proofs,
 both the \emph{concrete problem size} and \emph{rewrite language}
 limitations may be solvable in future work at an acceptable cost.
 Because the parallel semantics and sequential-parallel equivalence are defined using deterministic semantics
-(Section~\ref{sec:Semantics}),
+(Appendix~\ref{sec:Semantics}),
 we propose, as future work, to adapt off-the-shelf formal methods originally intended
 for analyzing sequential programs to instead prove sequential-parallel equivalence.
 If successful, further application of existing methods may be used to prove the sequential baseline program correct,

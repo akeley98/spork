@@ -35,8 +35,8 @@ Collective analysis of \texttt{cuda\_threads} loops and warp specialization stat
   \item \emph{Re-dimensionalization}\footnote{Known as ``domain reshape'' in the codebase, but we regret this name due to confusion with function domains.},
   fissioning a single collective dimension descriptor into two.
   This may be used to produce thread collectives that are discontinuous in local thread indices
-  (e.g. one active warp per CTA in a CTA pair)
+  (e.g., one active warp per CTA in a CTA pair)
   or to enforce alignment restrictions
-  (e.g. re-dimensionalizing so the last extent is 32, such that non-aligned ranges of 32 threads no longer form valid boxes and are detected as invalid warps).
+  (e.g., re-dimensionalizing so the last extent is 32, such that non-aligned ranges of 32 threads no longer form valid boxes and are detected as invalid warps).
 \end{itemize}
 Finally, we query whether a scope \emph{types} as some $\sporkcollUnit$-scope by inspecting the dimension extents and boxes of the scope's collective tiling, possibly with re-dimensionalization that does not relax alignment constraints.

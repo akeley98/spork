@@ -10,7 +10,7 @@ these control, respectively, the inbound observers of $\sporkTrPreAccess$
 and outbound observers of $\sporkTrPostAccess$ events generated through the window access
 (Section~\ref{sec:TraceVertices}, Figure~\ref{fig:InOutSets}).
 
-Generally, any $\sporkqtl$ that appears as a $\sporkqtlInit$ of an explicitly-async instruction
+Generally, any $\sporkqtl$ that appears as a $\sporkqtlInit$ of an explicitly async instruction
 never appears in any precondition qualitative timeline set;
 it appears only in the $\sporkQtlArrive$ set of dedicated \texttt{Fence} or \texttt{Arrive} statements.
 This models that synchronization statements have a monopoly on waiting for async instructions to retire.
@@ -27,6 +27,8 @@ the first two distinguish operations in the \emph{generic proxy} from those in t
 \sporkMainKey{Data RAM, Generic Proxy $\sporkqtl$ Class:}
 \\\texttt{cpu\_in\_order\_qual}: Accesses made directly by the CPU
 \\\texttt{cpu\_cuda\_stream\_qual}: Accesses made by CUDA stream-ordered functions, like \texttt{cudaMemcpyAsync}.
+% Style: "non-explicitly-async" (here and for cuda_in_order_rmem_qual) intentionally keeps the -ly hyphen,
+% prioritizing clarity (the "non-" negates "explicitly async" as a unit) over formal grammar.
 \\\texttt{cuda\_in\_order\_ram\_qual}: Accesses to GMEM or SMEM by non-explicitly-async CUDA instructions.
 \\\texttt{Sm80\_cp\_async\_qual}: $\sporkqtlInit$ for accesses by Ampere \texttt{cp.async} instructions.
   These instructions have $\{$\texttt{cuda\_in\_order\_ram\_qual}$\}$ as $\sporkQtlPre$ (precondition $\sporkqtl$ set).
@@ -38,7 +40,7 @@ the first two distinguish operations in the \emph{generic proxy} from those in t
 \sporkMainKey{Data RAM, Async Proxy $\sporkqtl$ Class:}
 \\\texttt{cuda\_async\_proxy\_retired\_qual}: Included in $\sporkQtlPre$ for all memory access operations in the async proxy.
   This may be inside the $\sporkQtlAwait$ set of a synchronization statement
-  (either a dedicated async instruction barrier, or a proxy fence; Section~\ref{sec:ProxyFences}),
+  (either a dedicated async instruction barrier, or a proxy fence; Appendix~\ref{sec:ProxyFences}),
   so such synchronization may be partial parallel ordered before memory accesses with
   $\texttt{cuda\_async\_proxy\_retired\_qual}\in\sporkQtlPre$.
 \\\texttt{tma\_to\_smem\_async\_qual}: $\sporkqtlInit$ for accesses by TMA GMEM-to-SMEM ``loads''.
@@ -68,7 +70,7 @@ We have to do synchronization checking even for registers due to \texttt{wgmma} 
 
 \sporkMainKey{Mbarrier $\sporkqtl$ Class:} This class consists only of \texttt{cuda\_mbarrier\_qual}.
 This is used for trace events from accesses to mbarriers themselves.
-All explicit accesses are modelled as reads (which cannot conflict with each other, Section~\ref{sec:Semantics}, Figure~\ref{fig:SyncTraceSemantics});
+All explicit accesses are modelled as reads (which cannot conflict with each other, Appendix~\ref{sec:Semantics}, Figure~\ref{fig:SyncTraceSemantics});
 the access is only traced to check synchronization obligations
-imposed by the SMEM allocator (Section~\ref{sec:SmemAppendix}).
+imposed by the SMEM allocator (Appendix~\ref{sec:SmemAppendix}).
 
