@@ -1,0 +1,26 @@
+# exocc output for amspork3.py: generated amspork3.c / amspork3.h (+ debug/), only kept as proof the listings compile
+amspork3/
+# python3 -m spork_tex output from samples.py: NAME.tex (all versions, overlays), NAME.N.txt (plain), NAME.N.dbg (⟦...⟧ formatting)
+code/
+# build driver's copies of spork_tex/latex/*.tex (https://github.com/akeley98/spork_tex.git) (spork_style.tex, code_to_tex_support.tex) + extra_styles; read-only, edit the originals instead
+copied_styles/
+# build driver --png renders: paper page / frame step PNGs for agents to look at
+preview/
+
+# LaTeX auxiliary files (Beamer adds .nav/.snm/.toc/.vrb; -recorder adds .fls; tikzmark positions live in .aux)
+*.aux
+*.log
+*.out
+*.fls
+*.nav
+*.snm
+*.toc
+*.lof
+*.vrb
+# BibTeX
+*.bbl
+*.blg
+
+# Build outputs: main.pdf, DECK.pdf, --frame jobs.
+# Caution: this also ignores hand-made PDF images; un-ignore those individually (!img/foo.pdf) or keep them in a subdirectory with its own rule.
+*.pdf
