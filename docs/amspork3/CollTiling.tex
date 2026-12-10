@@ -1,6 +1,6 @@
 \sporkSubsection{Collective Tiling}{sec:CollTiling}
 
-% I'm avoiding the "domain" name in the implementation because it's asinine (wtaf was I thinking).
+% I'm avoiding the "domain" name in the implementation because it's asinine (what was I thinking).
 
 In the implementation, the per-CUDA-scope $\sporktidMap$ is represented as a \emph{collective tiling} object.
 The generated task ID (Section~\ref{sec:KernelStructure}) is trivial (from \texttt{cuda\_tasks} iterator values),
@@ -31,7 +31,7 @@ as follows:
 \end{align*}
 Collective analysis of \texttt{cuda\_threads} loops and warp specialization statements takes the collective tiling of the parent scope and deduces a modified collective tiling for the child scope, possibly by
 \begin{itemize}
-  \item Adjusting a dimension's box size or offset, to account for the subdivision of thread collectives or de-activation of warps.
+  \item Adjustment of a dimension's box size or offset, to account for the subdivision of thread collectives or de-activation of warps.
   \item \emph{Re-dimensionalization}\footnote{Known as ``domain reshape'' in the codebase, but we regret this name due to confusion with function domains.},
   fissioning a single collective dimension descriptor into two.
   This may be used to produce thread collectives that are discontinuous in local thread indices

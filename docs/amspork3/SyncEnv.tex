@@ -26,9 +26,11 @@ and the entire trace corresponds to a synchronization environment:
     \sporkenvEff: \sporkEnvEff &\Coloneqq (\sporkmut, \sporkx, \sporkz_i^*) \\
     \sporkEnv &= \mathcal{P}(\sporkEnvEff \times \sporkEnvVis)
 \end{align}
-Unlike value environments, which store a single value for each $(\sporkx, \sporkz_i^*)$ key,
-the synchronization environment needs to track \emph{all} prior reads/mutates at $\sporkx[\sporkz_i^*]$,
-so we treat $\sporkenv$ as a relation $\sporkEnvEff \to \mathcal{P}(\sporkEnvVis)$:
+Unlike a value environment, which stores a single value for each $(\sporkx, \sporkz_i^*)$ key,
+a synchronization environment is a relation between $\sporkEnvEff$ and $\sporkEnvVis$
+that tracks \emph{all} prior reads/mutates at $\sporkx[\sporkz_i^*]$.
+We use $\sporkenv(\cdot)$ function syntax to mean the power transpose of this relation,
+treating $\sporkenv$ as a function $\sporkEnvEff \to \mathcal{P}(\sporkEnvVis)$:
 \begin{align}
     \sporkenv(\sporkenvEff) = \{ \sporkenvVis \mid (\sporkenvEff, \sporkenvVis) \in \sporkenv \}
 \end{align}

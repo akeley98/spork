@@ -3,7 +3,7 @@
 \sporkName{} extends the Python-embedded DSL design of the original Exo language.
 We scope the language to procedures (programs) targetting a single CPU core driving a single CUDA device of the Ampere (\texttt{sm\_80}) or Hopper (\texttt{sm\_90a}) architecture.
 The \sporkName{} compiler generates CUDA C++ that may compile to other architectures, but we have only added accelerator instructions for these architectures.
-We added a \texttt{with~CudaDeviceFunction: $\sporks$} statement that distinguished CPU code (outside) from CUDA-accelerated code (the $\sporks:\sporkStmt$ inside),
+We added a \texttt{with~CudaDeviceFunction: $\sporks$} statement that distinguishes CPU code (outside) from CUDA-accelerated code (the $\sporks:\sporkStmt$ inside),
 and generalized the original loops into three kinds, distinguished by $\sporkloopMode$: \\
 (1) \texttt{seq}$(\sporkexpr_\mathrm{lo},\sporkexpr_\mathrm{hi})$ is a sequential loop that iterates $i$ from $\sporkexpr_\mathrm{lo}$ to $\sporkexpr_\mathrm{hi}-1$.\\
 (2) \texttt{cuda\_tasks}$(\sporkexpr_\mathrm{lo},\sporkexpr_\mathrm{hi})$ distributes iterations across CUDA clusters;
@@ -33,21 +33,21 @@ but the synchronization environment semantics (Section~\ref{sec:SyncEnv}) do not
 All statements and expressions are given deterministic small-step semantics (Section~\ref{sec:Semantics}).
 Rules define steps of the form $\langle \sporks_1, \sporksigma_1, \sporktr^*_1 \rangle \to \langle \sporks_2, \sporksigma_2, \sporktr^*_2 \rangle$; the 3-tuples consist of a \emph{statement}, a \emph{value environment} giving the numeric values of array elements, and a \emph{trace} consisting of a sequence of memory access (read/mutate) events and synchronization events ascribed to certain threads.  % Forget about observers/qtl until next full section.
 The semantics for parallel and asynchronous constructs in \sporkName{} are similar to the \emph{serial projection} in Cilk
-\cite{Cilk5} \cite{OpenCilk:serial-projection}
+\cite{Cilk5, OpenCilk:serial-projection}
 in that their effects on $\sporksigma$ (value environment) are defined identically to a similar sequential construct.
 
 Consider sequential and parallel loops,
 which are distinguished by $\sporkloopMode$ alone.
 The step and done rules for parallel loops and sequential loops are the same
 (Section~\ref{sec:Semantics}, Figure~\ref{fig:ControlSemantics})
-and the computed value environment $\sporksigma$ is invariant of the $\sporkloopMode$.
+and the computed value environment $\sporksigma$ has no dependence on $\sporkloopMode$.
 The trace alone ``remembers'' the parallelism (indirectly, due to parallel loops influencing the deduced $\sporktidMap$), and is analyzed for correct synchronization.
 Specifically, traces are constructed using the \emph{checked trace concatenation operator} $\sporkConcatChk$ (Section~\ref{sec:TraceConcatChk}), which causes the stepping to get stuck upon attempting to append a trace event that risks violating sequential-parallel equivalence.
 In spite of the determinism, we call the full semantics presented \emph{parallel semantics}.
 For the purposes of reasoning about rewrites, we define \emph{sequential semantics}, which are identical except for the omission of the trace and associated risk of failed trace concatenation.
 
 % This is kind of presented without justification for now.
-We say that a procedure (with statement body $\sporks$) satisfies sequential-parallel equivalence for a given input environment $\sporksigma$ when its \emph{sequential interpretation} -- $\langle \sporks, \sporksigma \rangle$ fully stepped under sequential semantics -- and its \emph{parallel interpretation} -- $\langle \sporks, \sporksigma, () \rangle$ fully stepped under parallel semantics -- either both get stuck or both step to completion (if neither get stuck, the output $\sporksigma'$ will trivially be identical, and the parallel interpretation recorded no equivalence-violating trace events).
+We say that a procedure (with statement body $\sporks$) satisfies sequential-parallel equivalence for a given input environment $\sporksigma$ when its \emph{sequential interpretation} -- $\langle \sporks, \sporksigma \rangle$ fully stepped under sequential semantics -- and its \emph{parallel interpretation} -- $\langle \sporks, \sporksigma, () \rangle$ fully stepped under parallel semantics -- either both get stuck or both step to completion (if neither gets stuck, the output $\sporksigma'$ will trivially be identical, and the parallel interpretation recorded no equivalence-violating trace events).
 
 \input{SystemOverview.tex}
 

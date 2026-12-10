@@ -23,9 +23,9 @@ We sometimes ``stack'' the subscript underneath to save space; $a_\mathrm{long} 
 \input{WindowGrammar.tex}
 
 \sporkMainKey{Mutable Arrays:}
-created in a \emph{data allocation statement} (Figure~\ref{fig:stmt}),
+A mutable array is either created in a \emph{data allocation statement} (Figure~\ref{fig:stmt})
 or already in-scope as a procedure parameter (Figure~\ref{fig:ProcGrammar}).
-The compiler implicitly inserts a \texttt{free} statement after last use;
+For allocations, the compiler implicitly inserts a \texttt{free} statement after last use;
 both the allocation and free statements (for the same $\sporkx$)
 have the same multidimensional extents and memory type (Section~\ref{sec:DataLayout}).
 
@@ -64,7 +64,7 @@ and \texttt{Arrive} and \texttt{Await} statements for split barriers (Figure~\re
 These produce $\sporkTrFence$, $\sporkTrArrive$, and $\sporkTrAwait$ trace events, respectively
 (Section~\ref{sec:TraceChecks}, Figure~\ref{fig:SyncTraceSemantics}).
 The \texttt{Arrive} and \texttt{Await} statements take explicitly allocated \texttt{barrier}-type parameters,
-which are of a user-selected barrier mechanism ($\sporkbarMech$: mbarrier, instr-specific async group, or cluster sync).
+which are of a user-selected barrier mechanism ($\sporkbarMech$: mbarrier, instruction-specific async group, or cluster sync).
 
 \texttt{Fence} and \texttt{Arrive} are parameterized with an arrive qualitative timeline set $\sporkQtlArrive$.
 This specifies the qualitative timelines of the recorded $\sporkTrFence$ or $\sporkTrArrive$ event's inbound observer set,
@@ -80,8 +80,8 @@ we rely on \textbf{(1)} \emph{collective analysis} (Section~\ref{sec:CollAnalysi
 and we rely on \textbf{(2)} \emph{instruction specifications} to produce the qualitative timelines for window annotations (Section~\ref{sec:Qtl}).
 % This sentence SUCKS and interrupts the flow but not clear where to place it.
 Similar to $\sporktidMap$ mapping statement execution to threads, data allocations (Section~\ref{sec:DataLayout}) also require \emph{distributed memory analysis} to deduce how array shards are mapped across threads.
-The non-qualitative-timeline information in the instruction specification (such as collective unit $\sporkcollUnit$) are used in \textbf{(3)} the backend \emph{static instruction usage checks} (Section~\ref{sec:InstrSpec}),
-and finally, we perform \textbf{(4)} synchronization checking of the compiled proc,
+The non-qualitative-timeline information in the instruction specification (such as collective unit $\sporkcollUnit$) is used in \textbf{(3)} the backend \emph{static instruction usage checks} (Section~\ref{sec:InstrSpec}),
+and finally, we perform \textbf{(4)} synchronization checking of the compiled procedure,
 for a selection of concrete input problem sizes,
 using optimized \emph{synchronization environment semantics} (Section~\ref{sec:SyncEnv})
 that do checking equivalent to the presented trace semantics.

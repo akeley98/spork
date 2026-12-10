@@ -1,5 +1,8 @@
 \sporkSubsection{Synchronization Environment Concatenation}{sec:SyncEnvConcat}
-% ``concatenation'' maybe dumb
+
+% David Zhao Akeley 2026-12-09: for Exo-GPU I'm shipping with "concatenation" as the name for this
+% SyncEnv × Tr → SyncEnv operator, by analogy with the trace concatenation operator it replaces.
+% However, it's a bit of a confusing name, and I may consider changing it if this is used as basis for future work.
 
 Define helpers
 \begin{align}
@@ -10,7 +13,7 @@ Define helpers
     & \sporksyncsWith((\sporkOb_v, \sporkAw_v, \sporkQtlMask), \sporktr) =
     \sporkOb_v \cap \sporkObIn(\sporktr) \cap (\sporkTid \times \sporkQtlMask) \ne \varnothing
       \lor
-      \sporkAw_v \cap \sporkAwIn(\sporktr) \ne \varnothing \notag % f the overfull hbox
+      \sporkAw_v \cap \sporkAwIn(\sporktr) \ne \varnothing \notag % I'm ignoring the overfull hbox
     \\
     & \sporkConcatVis: \sporkEnvVis \times \mathcal{P}(\sporkTr) \to \sporkEnvVis
     \sporkComment{\,(outbound set union)}
@@ -58,7 +61,7 @@ Define $\sporkenv \sporkConcatEnv \sporktr_d$ by cases; all cases are total exce
     & \forall \sporkenvVis \in \sporkenv(\sporkenvEff).\,
     \sporksyncsWith(\sporkenvVis, \sporktr_d) \notag
 \end{align}
-The $\sporkTrPostAccess$ behavior acts as a ``postcondition'' in that in controls how $\sporkenv$ is modified,
+The $\sporkTrPostAccess$ behavior acts as a ``postcondition'' in that it controls how $\sporkenv$ is modified,
 and the $\sporkTrPreAccess$ behavior acts as a ``precondition'' that must be satisfied to allow progress.
 
 These semantics are a drop-in replacement for trace-checking semantics;

@@ -12,7 +12,7 @@ which is eventually passed to the TMA instruction.
 We represent this with a ``special window statement'' in \sporkName{},
 which constructs an alias to the underlying memory, in CPU scope.
 The TMA instruction performs internal bound checking for the GMEM loads and stores:
-out-of-bound loads fetch zeros or NaN (configurable), and out-of-bounds stores are masked out.
+out-of-bound loads fetch zeros or NaN (configurable), and out-of-bound stores are masked out.
 
 Second, TMA instructions in the GMEM-to-SMEM direction take a trailing barrier expression
 referencing mbarriers (Section~\ref{sec:Mbarriers});
@@ -26,7 +26,7 @@ Our correctness checking of TMA usage is incomplete in multiple ways.
 (Figure~\ref{fig:TmaUnsafeRewrite});
 relatedly, we had to disable bounds-checking on a case-by-case basis to enable TMA usage.
 \textbf{(2)} Internally, the \sporkName{} TMA instruction expands to the actual TMA instruction and a hidden expect-tx instruction, both taking the mbarriers as parameters.
-We fail to decouple two instructions,
+We fail to decouple the two instructions,
 and do not reason that this mbarrier usage interacts correctly (is race free) with ordinary arrives and awaits of the mbarrier.
 \textbf{(3)} The atomic reduction somewhat undermines the sequential-parallel equivalence argument (Section~\ref{sec:TraceAtomics}).
 

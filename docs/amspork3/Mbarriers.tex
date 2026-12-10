@@ -8,7 +8,7 @@ Each phase involves having the mbarrier's \emph{pending arrival count} count up 
 Each thread arriving on an mbarrier raises its pending arrival count by one;
 this may complete the phase,
 causing the phase count to increment and the pending arrival count to reset to zero.
-A thread may await for an mbarrier phase to complete \cite{ptx}.
+A thread may wait for an mbarrier phase to complete \cite{ptx}.
 
 We represent the mbarrier state rather literally in \sporkName{}.
 In an allocated barrier array of mbarrier mechanism,
@@ -55,4 +55,4 @@ although here we have a safety-checking blind spot as we do not reason
 about safety between different array allocations aliased to the same physical mbarrier.
 Also, as mentioned in Section~\ref{sec:TmaLimitations},
 we do not currently model \emph{tx-count} directly (TMA's completion mechanism),
-nor is our safety checking complete is this area.
+nor is our safety checking complete in this area.

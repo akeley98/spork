@@ -22,8 +22,8 @@ each different live $\sporkx[\sporkz^*]$ corresponds uniquely
 to a single thread's, warp's, or warpgroup's private async group state.
 The three cases correspond respectively to \texttt{cp.async},
 TMA SMEM-to-GMEM\footnote{
-TMA is specified as a per-thread instruction in PTX, but the implementation of TMA in Exo-GPU expands this to a warp instruction, with \texttt{elect\_one\_sync} used within the instruction implementation.
-This matches the expected usage pattern and underlying hardware reality better: ``TMA programming model is Uniform: all active threads in a warp are executing TMA operation 'with same arguments' ''
+TMA is specified as a per-thread instruction in PTX, but the implementation of TMA in \sporkName{} expands this to a warp instruction, with \texttt{elect\_one\_sync} used within the instruction implementation.
+This matches the expected usage pattern and underlying hardware reality better: ``TMA programming model is Uniform: all active threads in a warp are executing TMA operation `with same arguments'\,''
 \cite{TerentyevGTC24}
 }, and \texttt{wgmma} async groups.
 
@@ -55,7 +55,7 @@ For a given $\sporkx[\sporkz^*]$ of async-group mechanism,
     except for the $\sporkz_\mathrm{lag}$-many most recent,
     to the $\sporkTrAwait$ (Figure~\ref{fig:AsyncGroupEdges}).
     The named $\sporkx[\sporkz^*]$ prevents confusion with async groups
-    of other threads or other targetted instruction type.
+    of other threads or other targetted instruction types.
 
 Points 1 and 4 together imply the trace edges accurately model the underlying CUDA behavior.
 

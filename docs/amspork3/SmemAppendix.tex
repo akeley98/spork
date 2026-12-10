@@ -30,7 +30,7 @@ may proceed past the free statement until all prior accesses to the array have r
     \textbf{let } \sporkQtlPre = \{ \texttt{cuda\_in\_order\_ram\_qual} \} \textbf{ in} \\
   & (
       \sporkTrPreAccess(\sporkmutate, \sporkx, \sporkz^*, \{ \sporktid \}, \sporkQtlPre, \varnothing)
-    )_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
+    ))_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
 \end{align*}
 
 \sporkMainKey{SMEM Data, mbarrier Sync:}
@@ -72,8 +72,8 @@ and 0 on all other dimensions,
   & (
       \sporkTrPreAccess(
         \sporkmutate, \sporkx, \sporkz^*, \varnothing, \varnothing,
-        \sporkPendingAwait(\sporkx_b, \sporkz_b^*, \sporkz_\mathrm{eac} - 1)
-    )_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), (\sporkx_b, \sporkz_b^*) \in \mathsf{gNext}(\sporkx[\sporkz^*])}
+        \{\sporkPendingAwait(\sporkx_b, \sporkz_b^*, \sporkz_\mathrm{eac} - 1)\}
+    ))_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), (\sporkx_b, \sporkz_b^*) \in \mathsf{gNext}(\sporkx[\sporkz^*])}
 \end{align*}
 Note there is a $\sporkTrPreAccess$ for each guard, unlike $\sporkTrPostAccess$;
 this is the asymmetry of the earlier ``each'' and ``any'';
@@ -83,7 +83,7 @@ in the next ring buffer slot.
 The details of $\mathsf{guards}(\sporkx[\sporkz^*])$ are:
 \begin{enumerate}
   \item Let $\sporkx_b$ be from the
-    \texttt{.ring\_guarded\_by($\sporkx$)} directive
+    \texttt{.ring\_guarded\_by($\sporkx_b$)} directive
     on the allocation of $\sporkx$ (not shown in grammar).
     $\sporkx_b$ must name a barrier array with mbarrier $\sporkbarMech$,
     and with the same managed ring buffer dimension as $\sporkx$.
@@ -108,13 +108,13 @@ Barrier array allocations of mbarrier $\sporkbarMech$ are similar to the previou
 except mbarriers guard themselves.
 Recall that $\sporkx_b[\sporkz_b^*]$ references a specific phase of a specific physical mbarrier.
 Any \texttt{Arrive} or \texttt{Await} of $\sporkx_b[\sporkz_b^*]$
-must happen after awaiting for the previous phase of that physical mbarrier,
+must happen after awaiting for the previous phase of that physical mbarrier to complete,
 and must happen before arrives that may complete the next phase of that physical mbarrier.
 Said previous and next phases are $\sporkx_b[\sporkz_b^* - \sporkz_\mathrm{off}^*]$
 and $\sporkx_b[\sporkz_b^* + \sporkz_\mathrm{off}^*]$ in the following.
 
 With $\sporkqtlInit = \texttt{cuda\_mbarrier\_qual}$,
-$\sporkQtlMask = \{\sporkqtl\}$,
+$\sporkQtlMask = \{\texttt{cuda\_mbarrier\_qual}\}$,
 $\sporkz_\mathrm{eac}$ being the expected arrival count of the mbarriers,
 and $\sporkz_\mathrm{off}^*$ (same dimension as the barrier array) being a vector
 with \texttt{ring\_depth} on the managed ring buffer dimension and 0 on all other dimensions,
@@ -137,8 +137,8 @@ with \texttt{ring\_depth} on the managed ring buffer dimension and 0 on all othe
   & (
       \sporkTrPreAccess(
         \sporkmutate, \sporkx_b, \sporkz_b^*, \varnothing, \varnothing,
-        \sporkPendingAwait(\sporkx_b, \sporkz_b^* + \sporkz_\mathrm{off}^*, \sporkz_\mathrm{eac} - 1)
-    )_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)}
+        \{\sporkPendingAwait(\sporkx_b, \sporkz_b^* + \sporkz_\mathrm{off}^*, \sporkz_\mathrm{eac} - 1)\}
+    ))_{(\sporkx_b, \sporkz_b^*) \in \sporkWunroll(\sporkwz)}
 \end{align*}
 However, these traces must be skipped when they reference out-of-bounds array elements,
 so checking has blind spots for head and tail cases: the first and last phase of each physical mbarrier.

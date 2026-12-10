@@ -12,7 +12,7 @@ partially parallel ordered
 and then informally reason that this is not observable if
 \textbf{(1)} the atomic returns no result,
 which is the case for \sporkName{} atomic instructions and
-\textbf{(2)} ordering between non-atomics and atomics are as usual,
+\textbf{(2)} ordering between non-atomics and atomics is as usual,
 enforcing that earlier reads (in total trace order) don't have a WAR hazard with the atomic mutation,
 that later reads (in total trace order) observe the full atomic reduction,
 and that no WAW hazards with non-atomic mutates exist.

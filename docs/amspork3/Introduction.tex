@@ -18,7 +18,7 @@ On the other hand, CUDA C++ exposes programmers to a variety of potential bugs, 
     \item \emph{Inter-Thread Synchronization Bugs}: Garden-variety synchronization bugs involve two threads accessing the same memory location (with one access being a mutation) without ordering enforced by synchronization.
     \item \emph{Intra-Thread Synchronization Bugs}: If one thread issues an asynchronous (async) instruction, and that \emph{same thread} later issues another instruction (async or not) that operates on the same memory location, overlapped or reordered instruction execution can undermine correctness.
     These instructions require usage of specialized barrier instructions
-    (often split barriers constructs such as \texttt{commit\_group} and \texttt{mbarrier} \cite{ptx})
+    (often split barrier constructs such as \texttt{commit\_group} and \texttt{mbarrier} \cite{ptx})
     to observe deterministically,
     instead of classic barriers like \texttt{\_\_syncthreads}.
 \end{enumerate}
@@ -58,7 +58,7 @@ Synchronization events become meaningful in the synchronization environment, con
 
 We built \sporkName{} as an extension to Exo \cite{exo, exo2}, a user-schedulable language providing composable, checked rewrite rules for transforming (optimizing) sequential programs without risking dataflow or instruction usage bugs.
 Exo lacks GPU support, and we significantly extended its frontend language design, static analysis, semantics, and codegen to enable safe parallel program transformation.
-Treating parallel constructs as annotations over a sequential semantic baseline enabled us to reuse Exo's over 60 verified rewrites as-is, which allowed us to transform a simple sequential GEMM program into a complex GEMM kernel for the NVIDIA Hopper architecture, with every step of transformation\footnote{Except unsound rewrites modelling TMA's zero padding, Section~\ref{sec:TmaLimitations}} verified via a \emph{chain of equivalence}: Exo verified equivalence between the original $p_0$ and the final $p_n$ while ignoring all the synchronization constructs, and \sporkName{} verified functional equivalence between the parallel and sequential interpretations of $p_n$, checking the legality of the parallel and synchronous annotations (Section~\ref{sec:SyncEnv}).
+Treating parallel constructs as annotations over a sequential semantic baseline enabled us to reuse Exo's over 60 verified rewrites as-is, which allowed us to transform a simple sequential GEMM program into a complex GEMM kernel for the NVIDIA Hopper architecture, with every step of transformation\footnote{Except unsound rewrites modelling TMA's zero padding, Section~\ref{sec:TmaLimitations}.} verified via a \emph{chain of equivalence}: Exo verified equivalence between the original $\sporkp_0$ and the final $\sporkp_n$ while ignoring all the synchronization constructs, and \sporkName{} verified functional equivalence between the parallel and sequential interpretations of $\sporkp_n$, checking the legality of the parallel and synchronization annotations (Section~\ref{sec:SyncEnv}).
 
 Combining Exo's pre-existing checked rewrite rules with \sporkName{}'s new language features and synchronization checking,
 we created an \texttt{sm\_90a} GEMM kernel,

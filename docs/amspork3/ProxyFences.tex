@@ -73,14 +73,14 @@ No cross-proxy fence is inserted, as only async inbound edges are possible.
 
 Regarding the earlier ``suppose for now'':
 this analysis would be undermined if the constructed trace graph contained edges
-witnessed by observers with $\sporkqtl$ categorized neither as generic proxy or async proxy.
+witnessed by observers with $\sporkqtl$ categorized neither as generic proxy nor async proxy.
 This is the purpose of $\sporkQtlMask$:
 for $\sporkTrPostAccess$ events corresponding to data RAM accesses (not registers, not mbarriers),
 the mask contains only $\sporkqtl$ of data RAM class (either proxy).
 For future work, we may look into more direct ways of modelling the proxy of a memory access,
 and synchronization between different proxies.
 In particular, the reasoning for split barriers (pending awaits) is somewhat convoluted,
-and prevents us from modelling barriers that synchronize generic proxy accesses
+and prevents us from modelling a barrier that synchronizes generic proxy accesses
 with generic proxy accesses,
 and synchronizes async proxy accesses with async proxy accesses,
-but does not synchronize across proxies.
+but doesn't synchronize across proxies.

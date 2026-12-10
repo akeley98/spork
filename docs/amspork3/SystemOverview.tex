@@ -30,11 +30,11 @@ Exo's \texttt{replace} rewrite lets programmers substitute a code block with an 
 \sporkName{} models instructions via their \emph{behavior} (sequential semantics), per-parameter \emph{memory type} (physical memory and layout), expected collective unit, and expected device (CPU or CUDA).
 %
 Exo's unification verifies that the replaced code block's behavior matches the instruction,
-while the backend checks, which check instr data layout and threads, ensure the instruction successfully accesses data and executes with the correct arrangement and kind of threads.
+while the backend checks, which check instruction data layout and threads, ensure the instruction successfully accesses data and executes with the correct arrangement and kind of threads.
 % Wording is awkward but I need to move on for now.
 % I chose "which check" rather than the previous "that check" because it gives me license to use commas.
 % This usage is technically incorrect: the "check instr data layout and threads" is a restriction on the set of backend checks considered, which should be "that" not "which".
-The two backend checks (from Exo and \sporkName{}, respectively, Section~\ref{sec:InstrSpec}) and unification together prevent \emph{instruction logic errors}.
+The two backend checks (from Exo and \sporkName{}, respectively, Section~\ref{sec:InstrSpec}) and unification together prevent \emph{instruction logic bugs}.
 
 \sporkMainKey{Collective Analysis:}
 This backend check ensures the compiled $\sporkp_n$ procedure's parallel loops are actually implementable (e.g. no warp-loops at thread scope) and deduces the per-scope $\sporktidMap$ (Section~\ref{sec:CollAnalysis}).

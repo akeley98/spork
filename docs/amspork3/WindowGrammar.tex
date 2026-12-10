@@ -20,8 +20,6 @@
   $\sporkwScalarH$ & $\Coloneqq$ & $\sporkx[\sporkexpr^*] \, | \, \sporkx[\sporkexpr^*] \# \sporkwinAnn$ & scalar window (point coordinates only), optionally annotated \\
 \bottomrule
 \end{tabular}
-%% Scalar allocation access note may need to be emphasized in the right place for a real paper
-%% but this is good enough for this staging document for now.
 \caption[Window grammar]{Window grammar.
 Access scalar allocations $\sporkx$ with the degenerate scalar window $\sporkx[]$ (embedded in Python syntax as plain $\sporkx$).
 The window annotation $\sporkwinAnn$ is added by compiler analysis, based on analyzing warp specialization (Section~\ref{sec:WarpSpecialization}), parallel loops, and (if applicable) the instruction parameter that the window is substituting (Section~\ref{sec:Qtl}).

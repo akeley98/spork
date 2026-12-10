@@ -1,6 +1,6 @@
 \sporkSection{Appendix: Ping-Pong Kernel}{sec:PingPongAppendix}
 
-We constrast the \texttt{sm\_90a} cooperative GEMM kernel with the \texttt{sm\_90a} ping-pong GEMM kernel
+We contrast the \texttt{sm\_90a} cooperative GEMM kernel with the \texttt{sm\_90a} ping-pong GEMM kernel
 (Figure~\ref{fig:PingPongListings}).
 The cooperative kernel names 2 ``consumer'' warpgroups (8 warps total)
 per CTA to compute an output \texttt{C} tile,
@@ -34,7 +34,7 @@ for the 2 consumer warpgroups.
 
 \sporkMainKey{Constant K:} The \sporkYellow{\texttt{K*mp + k}}
 indexing expression in Figure~\ref{fig:PingPongListings} would not satisfy Exo's quasi-affine indexing constraint
-if both \texttt{K} and \texttt{mp} are not constants.
+if both \texttt{K} and \texttt{mp} are non-constant.
 In fact, in the listed pseudocode, \texttt{mp} is a constant due to the ping-pong loop unrolling.
 However, when we tried to schedule the real ping-pong kernel,
 we were unable to find a legal sequence of intermediate programs leading to the desired kernel,

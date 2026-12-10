@@ -53,6 +53,7 @@ Halide~\cite{Halide:SIGGRAPH,Halide:CACM} popularized the idea of USLs, and subs
 For instance, TVM offers accelerator abstraction through \texttt{tensorize}, TACO separates tensor definitions from sparse formats, and Taichi abstracts memory layout and management with \texttt{fields}.
 
 % This paragraph broke every language name (Ten-sorIR, Cy-press) without the forced newline
+% David Zhao Akeley 2026-12-09: \mbox{...} approach rejected because it led to ugly justification (underfull hbox)
 Several systems have extended user-scheduling to support modern GPU features.\\
 TVM's TensorIR~\cite{tensorir} provides intrinsics for manipulating low-level constructs like split barriers, while Cypress~\cite{cypress} lets programmers describe computations as tasks and map them to different resources.
 %
@@ -62,7 +63,7 @@ Second, \sporkName{} gives direct control over synchronization while guaranteein
 
 \sporkSubsection{Exo vs. \sporkName{}}{sec:RelatedExo}
 
-\sporkName{} fundamentally extends existing the Exo language by introducing parallel semantics.
+\sporkName{} fundamentally extends the existing the Exo language by introducing parallel semantics.
 While Exo~\cite{exo, exo2} is a high-performance USL that achieves peak performance on many vector machines and accelerators, it was designed to exploit only the \emph{implicit parallelism} exposed by hardware.
 %
 Exo's scheduling reasoning operates exclusively under a sequential execution model.
@@ -78,4 +79,4 @@ and bridging between fundamentally sequential semantics and a highly-asynchronou
 %
 We address this fundamental challenge through two key contributions. First, we extend Exo's grammar and scheduling language to expose user-controlled parallel loops and synchronization features.
 Second, we provide safety guarantees by establishing sequential-parallel equivalence through synchronization checking for concrete problem sizes (Section~\ref{sec:SyncEnv}).
-This completes the equivalence chain from the simple, initial Exo program through to its optimized, parallel implementation in \sporkName{}, ensuring correctness at every transformation step.
+This completes the chain of equivalence from the simple, initial Exo program through to its optimized, parallel implementation in \sporkName{}, ensuring correctness at every transformation step.

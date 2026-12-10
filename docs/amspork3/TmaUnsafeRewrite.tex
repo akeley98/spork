@@ -8,7 +8,7 @@
 \end{minipage}
 \begin{minipage}{0.700\linewidth}
 \vspace{2pt}
-The listing shows a minimal example of the sort of situtation that currently forces an unsafe rewrite for TMA usage.
+The listing shows a minimal example of the sort of situation that currently forces an unsafe rewrite for TMA usage.
 The situation arises when the \texttt{divide\_loop} (split) rewrite creates an inner loop with a guard
 to account for the tail case.
 Even though removing the example's first guard is safe since \texttt{tmp[6]} and \texttt{tmp[7]} are not being read into \texttt{C}

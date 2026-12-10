@@ -68,7 +68,7 @@
 \inferrule*[right=\sporkDFree]{
   \sporkmFree = \sporkmem|\sporkbarMech|\texttt{None} \\
   \sporktr^*_2 = \sporktr^*_1 \sporkConcatChk \sporkfreeTrDetail(\sporkx[\sporkz^*], \sporkmFree) \\
-  \sporksigma' = \sporksigma|_{\textrm{dom}(\sporksigma) \setminus (\{\sporkx\} \times \mathbb{N}^*)}
+  \sporksigma' = \sporksigma|_{\textrm{dom}(\sporksigma) \setminus (\{\sporkx\} \times \sporkZ^*)}
 }
 {
   \sporkRule{\sporkSub{\texttt{free($\sporkx[\sporkz^*]$, $\sporkmFree$)}}{\texttt{pass}}, \sporkSub{\sporksigma}{\sporksigma'}, \sporkSub{\sporktr^*_1}{\sporktr^*_2}}
@@ -113,7 +113,7 @@
 These are first stepped with \textsc{Tr-} rules (Figure~\ref{fig:SyncTraceSemantics}).
 $[...\sporkWindowSub...]$ is Figure~\ref{fig:WindowSubSemantics}.
 $\sporkallocTrDetail,\sporkfreeTrDetail$ impose additional per-memory-type synchronization obligations;
-this is empty except for shared memory types, which require reasoning about aliasing (Section~\ref{sec:SmemAppendix}).
+these are empty except for shared memory types, which require reasoning about aliasing (Section~\ref{sec:SmemAppendix}).
 }
 \label{fig:DataSemantics}
 \hrule
