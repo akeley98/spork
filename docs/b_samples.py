@@ -243,59 +243,81 @@ if False:
         smem[cta, i0, i1, i2] = gmem[i0, i1, i2]
   # TeX: end multicast_pseudocode[0]
 
-  # TeX: version multicast_tma_excerpt 1
+if True:
+  # TeX: version multicast_tma_excerpt 3
+  ncta_M = 2
+  ncta_N = 2
+  NUM_ITERS = 42
+  RING = 4
   # TeX: begin multicast_tma_excerpt[0]
   # Defined outside @proc (i.e. this is executed Python code)
   # divided by ncta_M because ncta=ncta_M below.
-  smem_box_B = (1, smem_N // ncta_M, 1, smem_K)
+  smem_N = 256
   smem_K = 32
-  # Defined inside @proc (i.e. this is parsed Exo code) at CPU scope (def $\ref{sec:gCpuScope}$)
-  # TeX: color line *
-  #                                         yyy
-  B_tensorMap = B[:,:,:,:] @ Sm90_tensorMap(128, *smem_box_B)
-  # Defined inside @proc at CUDA scope (def $\ref{sec:gCudaScope}$)
-  # TeX: color line *
-  #            gggggg  vvvvvv        rrrrrr  bbbbbb                      yyy
-  B_smem : f32[ncta_M, ncta_N, RING, smem_N, smem_K] @ Sm90_SmemSwizzled(128)
-  # RING, NUM_ITERS are placeholder variables
-  raw: barrier[ncta_M, ncta_N, NUM_ITERS @ ring_buffer_by(RING)
-    ] @ CudaMbarrierPreArrive(0)
-  war: barrier[ncta_M, ncta_N, (NUM_ITERS + RING) @ ring_buffer_by(RING)
-    ] @ CudaMbarrierPreArrive(RING)
-  for k in seq(0, NUM_ITERS):
+  smem_box_B = (1, smem_N // ncta_M, 1, smem_K)
+  # TeX: end multicast_tma_excerpt[0]
+  K = smem_K * NUM_ITERS
+  @proc
+  def tma_example(L: size, B: f32[L, smem_N, 1, K] @ CudaGmemLinear):
+    # TeX: begin multicast_tma_excerpt[1]
+    # Defined inside @proc (i.e. this is parsed Exo code) at CPU scope (def $\ref{sec:gCpuScope}$)
     # TeX: color line *
-    #                   ..........
-    with CudaWarps(name="producer"):  # Not shown: referenced warp variable (def $\ref{sec:gWarpVariable}$) is 1 warp
-      for cta_m in cuda_threads(0, ncta_M, unit=ncta_N * cuda_cta_in_cluster):
-        for cta_n in cuda_threads(0, ncta_N, unit=cuda_cta_in_cluster):
-          Await(war[cta_m, cta_n, k], cuda_temporal, 0)
-      # ...
-      for cta_n in cuda_threads(0, ncta_N,
-      # TeX: color line *
-      #        gggggg                               vvvvvv
-          unit=ncta_M * cuda_cta_in_cluster_strided(ncta_N)
-      ):
-        # TeX: color line *
-        #                                                                           yyyyyyyyyyy
-        # Rightmost extent is smem_K=32, times 4 bytes per element (f32) $\implies$ swizzle=128
-        Sm90_tma_load_multicast_2d(
-          # TeX: color line *
-          #      g                     r b                       gggggg  rrrrrr  bbbbbb
-          B_smem[:,cta_n,iter_k % RING,:,:],  # Window extents:  ncta_M, smem_N, smem_K
-          B_tensorMap[                                 # smem_box coordinates required:
-            batch,                                                            # 1 (point expr)
-            (ncta_N*task_n+cta_n) * smem_N: (ncta_N*task_n+cta_n+1) * smem_N, # smem_N // ncta_M
-            task_k,                                                           # 1 (point expr)
-            iter_k * smem_K: iter_k * smem_K + smem_K],                       # smem_K
-          # TeX: color line *
-          #    gggggg             vvvvvv        rrrrrr        bbbbbb
-          ncta=ncta_M, cta_stride=ncta_N, size0=smem_N, size1=smem_K,
-          smem_box=smem_box_B, dst=f32, src=f32,
-        ) >> raw[:, cta_n, k]
-        for cta_m in cuda_threads(0, ncta_M, unit=cuda_cta_in_cluster):
-          Arrive(cuda_temporal) >> raw[cta_m, :, k] >> raw[:, cta_n, k]
-      # TeX: end multicast_tma_excerpt[0]
-
+    #                                         yyy
+    B_tensorMap = B[:,:,:,:] @ Sm90_tensorMap(128, *smem_box_B)
+    # TeX: end multicast_tma_excerpt[1]
+    with CudaDeviceFunction(clusterDim=ncta_M*ncta_N, warp_config=[CudaWarpConfig("producer", 1), CudaWarpConfig("consumer", 1)]):
+      for batch in cuda_tasks(0, L):
+        for task_k in cuda_tasks(0, 1):
+          for task_n in cuda_tasks(0, 1):
+            # Note multicast_tma_excerpt cut into 3 parts to inhibit indentation in generated code listing.
+            # TeX: begin multicast_tma_excerpt[2]
+            # Defined inside @proc at CUDA scope (def $\ref{sec:gCudaScope}$)
+            # TeX: color line *
+            #            gggggg  vvvvvv        rrrrrr  bbbbbb                      yyy
+            B_smem : f32[ncta_M, ncta_N, RING, smem_N, smem_K] @ Sm90_SmemSwizzled(128)
+            # RING, NUM_ITERS are placeholder variables
+            raw: barrier[ncta_M, ncta_N, NUM_ITERS @ ring_buffer_by(RING)
+              ] @ CudaMbarrierPreArrive(0)
+            war: barrier[ncta_M, ncta_N, (NUM_ITERS + RING) @ ring_buffer_by(RING)
+              ] @ CudaMbarrierPreArrive(RING)
+            for k in seq(0, NUM_ITERS):
+              # TeX: color line *
+              #                   ..........
+              with CudaWarps(name="producer"):  # Not shown: referenced warp variable (def $\ref{sec:gWarpVariable}$) is 1 warp
+                for cta_m in cuda_threads(0, ncta_M, unit=ncta_N * cuda_cta_in_cluster):
+                  for cta_n in cuda_threads(0, ncta_N, unit=cuda_cta_in_cluster):
+                    Await(war[cta_m, cta_n, k], cuda_async_proxy_retired, 0)
+                # ...
+                for cta_n in cuda_threads(0, ncta_N,
+                # TeX: color line *
+                #        gggggg                               vvvvvv
+                    unit=ncta_M * cuda_cta_in_cluster_strided(ncta_N)
+                ):
+                  # TeX: color line *
+                  #                                                                           yyyyyyyyyyy
+                  # Rightmost extent is smem_K=32, times 4 bytes per element (f32) $\implies$ swizzle=128
+                  Sm90_tma_load_multicast_2d(
+                    # TeX: color line *
+                    #      g                 r b                       gggggg  rrrrrr  bbbbbb
+                    B_smem[:,cta_n, k % RING,:,:],  # Window extents:  ncta_M, smem_N, smem_K
+                    B_tensorMap[                                 # smem_box coordinates required:
+                      batch,                                                            # 1 (point expr)
+                      (ncta_N*task_n+cta_n) * smem_N: (ncta_N*task_n+cta_n+1) * smem_N, # smem_N // ncta_M
+                      task_k,                                                           # 1 (point expr)
+                      k * smem_K: k * smem_K + smem_K],                                 # smem_K
+                    # TeX: color line *
+                    #    gggggg             vvvvvv        rrrrrr        bbbbbb
+                    ncta=ncta_M, cta_stride=ncta_N, size0=smem_N, size1=smem_K,
+                    smem_box=smem_box_B, dst=f32, src=f32,
+                  ) >> raw[:, cta_n, k]
+                  for cta_m in cuda_threads(0, ncta_M, unit=cuda_cta_in_cluster):
+                    Arrive(cuda_async_proxy_retired) >> raw[cta_m, :, k] >> raw[:, cta_n, k]
+                # TeX: end multicast_tma_excerpt[2]
+              with CudaWarps(name="consumer"):
+                for cta_m in cuda_threads(0, ncta_M, unit=ncta_N * cuda_cta_in_cluster):
+                  for cta_n in cuda_threads(0, ncta_N, unit=cuda_cta_in_cluster):
+                    Await(raw[cta_m, cta_n, k], cuda_generic_and_async_proxy, 0)
+                    Arrive(cuda_in_order) >> war[cta_m, cta_n, k]
 
 ring_depth = 4
 
