@@ -9,7 +9,7 @@
   &$|$& \texttt{pass} & pass (skip, no-op) \\
   &$|$& \texttt{if $\sporkexpr$:$\sporks$} & guard \\
   &$|$& \texttt{for $\sporkx$ in $\sporkloopMode$($\sporkeLo,\sporkeHi$):$\sporks$} & sequential or parallel loop \sporkbinder \\
-  &$|$& \texttt{with CudaWarps($\sporkz$, $\sporkz$,} & warp specialization block \\
+  &$|$& \texttt{with CudaWarps($\sporkz_\mathrm{lo}$, $\sporkz_\mathrm{hi}$,} & warp specialization block \\
   &   & \texttt{~~~~~~~name=$\sporkwarpName$): $\sporks$} & \\
   &$|$& \texttt{with CudaDeviceFunction(} & cuda device function launch \\
   &   & \texttt{~~~~~~~clusterDim=$\sporkz$,} & \\

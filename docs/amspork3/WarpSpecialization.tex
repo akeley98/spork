@@ -14,7 +14,7 @@ Launched CTAs consist of those partitions.
 This is somewhat similar to partitions in Gluon \cite{gluon_warp_specialize},
 although we support further sub-partitioning via \texttt{cuda\_threads} loops.
 
-From there, \texttt{with CudaWarps($\sporkz$, $\sporkz$, name=$\sporkwarpName$)}
+From there, \texttt{with CudaWarps($\sporkz_\mathrm{lo}$, $\sporkz_\mathrm{hi}$, name=$\sporkwarpName$)}
 restricts its body to run only on the named warp partition,
 with the optional integer parameters further restricting to a sub-range of those warps.\footnote{%
 The situation is more complicated for nested \texttt{with CudaWarps}.
