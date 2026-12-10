@@ -3,8 +3,10 @@
 The \myKeyA{output collective type} of $\omega$ is a collective type $\delta = (\omega.D, \omega.B)$ defined by
 \begin{itemize}
   \item $\omega.D_i = \omega_i.n$
+    \hfill \mainKey{Thesis:} $\mathsf{dim}_i^\mathrm{ext} = \omega.D_i$
   \item $\omega.B_i$ is $\omega_i.n$ if $\omega_i.\textit{ops}$ is empty, otherwise it is the $\textit{box}$ of the last op.
-  \item (recall dimension thread pitch values $\omega.P_i$ are implicit, as in def~\ref{sec:gThreadPitch}).
+    \hfill \mainKey{Thesis:} $\mathsf{dim}_i^\mathrm{box} = \omega.B_i$
+  \item $\omega.P_i$ (thread pitch of dimension $i$) is $\delta.P_i$ (Section~\ref{sec:CollType}, def~\ref{sec:gThreadPitch}).
 \end{itemize}
 The \myKeyA{thread mapping function} selects, for each collective dimension descriptor $\omega_i$, an interval of size $\omega.B_i$ based on an affine transform of the values of the iterators associated with that dimension.
 These intervals together select a sub-grid of the $M$-dimensional space of threads-in-cluster.
@@ -16,6 +18,8 @@ We derive the thread mapping from $\omega$ based on the function
       c \in [x_0, x_0 + \omega.B_0 - 1]_\mathbb{N} \times ... \times
             [x_{M-1}, x_{M-1} + \omega.B_{M-1} - 1]_\mathbb{N} \} \\
     & \text{ with } x_i = \sum_{\textit{op} \in \omega_i.\textit{ops}} \textit{op}.\textit{offset} + \sigma(\textit{op}.\textit{iter}) \textit{op}.\textit{box}
+      \quad\quad
+      \textrm{\mainKey{Thesis: }} \mathsf{dim}_i^\mathrm{map}(\sigma) = x_i
 \end{align*}
 where \textsf{toLocal} is def~\ref{sec:gToLocal} and the actual thread mapping function is $\textsf{collMap}(\omega)$ (partial evaluation).
 
