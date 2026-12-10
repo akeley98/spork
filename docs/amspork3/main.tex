@@ -26,6 +26,17 @@
 % * Captions use sentence case (no Title Case) and never join a fragment to a sentence with ';'.
 %   End with '.' unless the whole caption is an incomplete sentence (then no '.').
 %   Omit the short caption if it would be identical to the full one.
+% * The orderings are "trace total order" and "parallel partial order".
+%   (or "ordering", if grammatically required). Can order v1 and v2 in prose with
+%   "v1 is {trace-total-ordered|parallel-partial-ordered} before v2" or
+%   "v1 is before v2 in {trace total order|parallel partial order}".
+%   In all usage, hyphens appear iff "ordered" is used.
+%   I'm prioritizing my own subjective clarity over convention in that
+%   (1) I include "total" and "partial" in the name, instead of defining
+%   once whether an order is total/partial and expecting the reader to remember.
+%   (2) Two hyphens instead of just one.
+%   (3) "{order-name}-ordered before" is less common than the "in {order-name} order" form,
+%   but I like having the former option to match infix notation.
 \interfootnotelinepenalty=10000
 \documentclass[11pt]{article}
 \newif\ifsporkSlides \sporkSlidesfalse

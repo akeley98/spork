@@ -45,7 +45,7 @@ that correct parallel partial ordering was established with previous $\sporkTrPo
 Synchronization events are recorded as $\sporkTrFence$ events (non-split barriers)
 or pairs of $\sporkTrArrive,\sporkTrAwait$ events (split barriers).
 
-Totally-trace-ordered events $\sporktr_1,\sporktr_2$ are additionally partially-parallel-ordered when they
+Trace-total-ordered events $\sporktr_1,\sporktr_2$ are additionally parallel-partial-ordered when they
 \begin{enumerate}
   \item share a common thread and are implicitly ``in-order'', hence sequenced by the thread, or
   \item share a common thread and correspond to an async instruction and specialized barrier, or
@@ -57,7 +57,7 @@ where an observer $\sporkob: \sporkOb$ is a pair of thread ID $\sporktid$  % \em
 and \emph{qualitative timeline} $\sporkqtl$.
 The latter distinguishes effects of asynchronous instructions, and their specialized barriers,
 from ordinary implicitly in-order instructions (Section~\ref{sec:Qtl}).
-Parallel partial ordering between two totally-trace-ordered events $\sporktr_1,\sporktr_2$ is  % not "are"; "ordering" is singular.
+Parallel partial ordering between two trace-total-ordered events $\sporktr_1,\sporktr_2$ is  % not "are"; "ordering" is singular.
 decided based on overlaps between $\sporktr_1$'s outbound observer set and $\sporktr_2$'s inbound observer set (Section~\ref{sec:TraceEdges}).
 The added qualitative timeline makes the overlap test stricter and filters out intra-thread orderings not guaranteed by hardware semantics.
 For the split barrier case, we define inbound and outbound \emph{pending await sets}, used similarly.

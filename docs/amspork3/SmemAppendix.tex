@@ -40,7 +40,7 @@ $\mathsf{guards}(\sporkx[\sporkz^*]) : \mathcal{P}(\sporkX \times \sporkZ^*)$.
 Recall that each barrier array element represents a single phase of a single physical mbarrier
 (Section~\ref{sec:Mbarriers}).
 Waiting on \emph{any} of those guards gives permission to access the data array element,
-and such accesses must be partially parallel ordered before arrives
+and such accesses must be parallel-partial-ordered before arrives
 for \emph{each} guard of the next ring buffer slot aliased to that data array element.
 
 With $\sporkQtlMask$ being all $\sporkqtl$ of data RAM class (Section~\ref{sec:Qtl}),

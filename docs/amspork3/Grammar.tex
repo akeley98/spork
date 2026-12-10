@@ -68,7 +68,7 @@ which are of a user-selected barrier mechanism ($\sporkbarMech$: mbarrier, instr
 
 \texttt{Fence} and \texttt{Arrive} are parameterized with an arrive qualitative timeline set $\sporkQtlArrive$.
 This specifies the qualitative timelines of the recorded $\sporkTrFence$ or $\sporkTrArrive$ event's inbound observer set,
-which filters the kinds of \emph{prior} executed instructions that the synchronization is parallel partially ordered with (Section~\ref{sec:TraceIntro}).
+which filters the kinds of \emph{prior} executed instructions that the synchronization is parallel-partial-ordered with (Section~\ref{sec:TraceIntro}).
 $\sporkQtlAwait$, for \texttt{Fence} and \texttt{Await}, serves a similar purpose for the outbound observer set and \emph{future} executed instructions.
 Both sets are embedded in the Python DSL as named \emph{synchronization timeline} objects.
 The compiler converts the statement into appropriate synchronization instructions depending on the parameters.

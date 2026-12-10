@@ -16,7 +16,7 @@ it appears only in the $\sporkQtlArrive$ set of dedicated \texttt{Fence} or \tex
 This models that synchronization statements have a monopoly on waiting for async instructions to retire.
 If a recorded $\sporkTrPostAccess$ event has only outbound observers containing such an async $\sporkqtlInit$,
 then no future $\sporkTrPreAccess$ event will have inbound observers containing $\sporkqtlInit$,
-so there is no observer overlap, and no partial parallel ordering existing between the events without synchronization.
+so there is no observer overlap, and the events are not parallel-partial-ordered without synchronization.
 % Using concepts somewhat out of order here (not yet talking about the exact TraceEdge graph)
 % but I don't have a perfect solution: relying on earlier TraceIntro only.
 % People can be anxious to "get to the point" wrt hardware so I don't want to lead with a pile of equations.
@@ -41,7 +41,7 @@ the first two distinguish operations in the \emph{generic proxy} from those in t
 \\\texttt{cuda\_async\_proxy\_retired\_qual}: Included in $\sporkQtlPre$ for all memory access operations in the async proxy.
   This may be inside the $\sporkQtlAwait$ set of a synchronization statement
   (either a dedicated async instruction barrier, or a proxy fence; Appendix~\ref{sec:ProxyFences}),
-  so such synchronization may be partial parallel ordered before memory accesses with
+  so such synchronization may be parallel-partial-ordered before memory accesses with
   $\texttt{cuda\_async\_proxy\_retired\_qual}\in\sporkQtlPre$.
 \\\texttt{tma\_to\_smem\_async\_qual}: $\sporkqtlInit$ for accesses by TMA GMEM-to-SMEM ``loads''.
 \\\texttt{tma\_to\_gmem\_async\_qual}: $\sporkqtlInit$ for accesses by TMA SMEM-to-GMEM ``stores''.
@@ -63,9 +63,9 @@ We have to do synchronization checking even for registers due to \texttt{wgmma} 
   The \texttt{wgmma.fence} instruction corresponds to an \sporkName{} warpgroup-scope
   \texttt{Fence($\sporkQtlArrive$, $\sporkQtlAwait$)}
   containing all register class $\sporkqtl$ in $\sporkQtlArrive$, and \texttt{wgmma\_rmem\_fenced\_qual} in $\sporkQtlAwait$.
-  The resulting $\sporkTrFence$ event will be partial parallel ordered after
+  The resulting $\sporkTrFence$ event will be parallel-partial-ordered after
   all prior register $\sporkTrPostAccess$ events from the same warpgroup,
-  and partial parallel ordered before later \texttt{wgmma} register $\sporkTrPreAccess$ events from the same warpgroup
+  and parallel-partial-ordered before later \texttt{wgmma} register $\sporkTrPreAccess$ events from the same warpgroup
   due to common $(\sporktid, \texttt{wgmma\_rmem\_fenced\_qual})$ observers.
 
 \sporkMainKey{Mbarrier $\sporkqtl$ Class:} This class consists only of \texttt{cuda\_mbarrier\_qual}.

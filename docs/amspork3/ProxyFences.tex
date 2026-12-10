@@ -29,7 +29,7 @@ however, critically, it's not possible for an edge to be neither
 and, for now, all $\sporkqtl$ or barrier variable names are categorized as generic or async).
 
 The sequence of events we care about is a memory access in the generic proxy,
-followed (in total trace order) by a memory access in the async proxy.
+followed (in trace total order) by a memory access in the async proxy.
 The first generates a $\sporkTrPostAccess$ event with no outbound async edges:
 no observers with async proxy $\sporkqtl$ are possible,
 and no pending awaits are possible as only TMA uses this feature.
