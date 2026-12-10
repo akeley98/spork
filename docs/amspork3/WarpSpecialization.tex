@@ -20,6 +20,8 @@ A nested \texttt{with CudaWarps($\sporkz_\mathrm{lo}$, $\sporkz_\mathrm{hi}$, na
 statement must have the same $\sporkwarpName$ as the parent,
 and restricts the active threads to those that would be active in one of iterations
 $\sporkz_\mathrm{lo}..\sporkz_\mathrm{hi}-1$ of a \texttt{cuda\_threads($0$, $\sporkz_\mathrm{hi}$, unit=cuda\_warp)} loop.}
+% Footnote grammar: I'm reading ".." as "through" when read out loud, hence no "the" for "iterations".
+% An alternative is to spell out "through", but ".." has the benefit of being standardized to denote an inclusive range.
 This restriction propagates through to \texttt{cuda\_threads} loops within (Figure~\ref{fig:CudaWarps}).
 
 \input{fig_cudaWarps.tex}

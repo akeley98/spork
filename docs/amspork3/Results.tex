@@ -93,7 +93,7 @@ We were able to closely re-implement the reference ThunderKittens C++ kernel's
 overall dataflow and usage of TMA and \texttt{wgmma}
 by directly writing an \sporkName{} kernel that used those instructions.
 Nevertheless, there is a non-trivial performance loss compared to the C++ original (Figure~\ref{fig:FaPlots}),
-which we attribute to the combined effect of similar micro-inefficiencies as in the \texttt{sm\_80} GEMM kernel.
+which we attribute to the combined effect of micro-inefficiencies similar to those in the \texttt{sm\_80} GEMM kernel.
 An additional suboptimality is that our hard-wired persistent kernel loop
 (compiled from \texttt{cuda\_tasks} loops, Section~\ref{sec:KernelStructure})
 is a poor fit for the causal kernel variant, leading to workload imbalance.

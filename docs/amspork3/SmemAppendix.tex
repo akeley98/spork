@@ -30,7 +30,7 @@ may proceed past the free statement until all prior accesses to the array have r
     \textbf{let } \sporkQtlPre = \{ \texttt{cuda\_in\_order\_ram\_qual} \} \textbf{ in} \\
   & (
       \sporkTrPreAccess(\sporkmutate, \sporkx, \sporkz^*, \{ \sporktid \}, \sporkQtlPre, \varnothing)
-    ))_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
+    )_{(\sporkx, \sporkz^*) \in \sporkWunroll(\sporkwz), \sporktid \in \sporkTid_\mathrm{cl}}
 \end{align*}
 
 \sporkMainKey{SMEM Data, mbarrier Sync:}
@@ -108,7 +108,7 @@ Barrier array allocations of mbarrier $\sporkbarMech$ are similar to the previou
 except mbarriers guard themselves.
 Recall that $\sporkx_b[\sporkz_b^*]$ references a specific phase of a specific physical mbarrier.
 Any \texttt{Arrive} or \texttt{Await} of $\sporkx_b[\sporkz_b^*]$
-must happen after awaiting for the previous phase of that physical mbarrier to complete,
+must happen after waiting for the previous phase of that physical mbarrier to complete,
 and must happen before arrives that may complete the next phase of that physical mbarrier.
 Said previous and next phases are $\sporkx_b[\sporkz_b^* - \sporkz_\mathrm{off}^*]$
 and $\sporkx_b[\sporkz_b^* + \sporkz_\mathrm{off}^*]$ in the following.

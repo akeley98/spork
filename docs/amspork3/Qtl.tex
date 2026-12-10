@@ -10,9 +10,9 @@ these control, respectively, the inbound observers of $\sporkTrPreAccess$
 and outbound observers of $\sporkTrPostAccess$ events generated through the window access
 (Section~\ref{sec:TraceVertices}, Figure~\ref{fig:InOutSets}).
 
-Generally, anything $\sporkqtl$ that appears as a $\sporkqtlInit$ of an explicitly-async instruction
+Generally, any $\sporkqtl$ that appears as a $\sporkqtlInit$ of an explicitly-async instruction
 never appears in any precondition qualitative timeline set;
-they appear only in the $\sporkQtlArrive$ set of dedicated \texttt{Fence} or \texttt{Arrive} statements.
+it appears only in the $\sporkQtlArrive$ set of dedicated \texttt{Fence} or \texttt{Arrive} statements.
 This models that synchronization statements have a monopoly on waiting for async instructions to retire.
 If a recorded $\sporkTrPostAccess$ event has only outbound observers containing such an async $\sporkqtlInit$,
 then no future $\sporkTrPreAccess$ event will have inbound observers containing $\sporkqtlInit$,
@@ -56,7 +56,7 @@ We have to do synchronization checking even for registers due to \texttt{wgmma} 
   This models that \texttt{wgmma} implicitly serializes accumulation to the D operand.
 \\\texttt{wgmma\_rmem\_fenced\_qual}: Contained in $\sporkQtlPre$ for \texttt{wgmma} RMEM accesses.
   PTX \cite{ptx} requires that a
-  ``\texttt{wgmma.fence} instruction must be used to fence the register accesses of \texttt{wgmma.mma\_async} instruction from their [the register's] prior accesses''
+  ``\texttt{wgmma.fence} instruction must be used to fence the register accesses of \texttt{wgmma.mma\_async} instruction from their [the registers'] prior accesses''
   (other than the accumulator exception mentioned).
   The \texttt{wgmma.fence} instruction corresponds to an \sporkName{} warpgroup-scope
   \texttt{Fence($\sporkQtlArrive$, $\sporkQtlAwait$)}
