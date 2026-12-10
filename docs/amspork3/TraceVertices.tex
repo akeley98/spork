@@ -1,5 +1,3 @@
-\input{TraceConstructors.tex}
-
 \sporkSubsection{Trace Vertices}{sec:TraceVertices}
 
 Each vertex $\sporkvert: \sporkVert$ is an integer/trace-event pair $(\sporkz,\sporktr)$.
@@ -23,8 +21,6 @@ In/out sets lift to sets of trace events by union:
 $\sporkObOut(\sporkTr_a) = \bigcup_{\sporktr \in \sporkTr_a} \sporkObOut(\sporktr)$,
 and likewise for $\sporkObIn$, $\sporkAwIn$, $\sporkAwOut$.
 
-\input{InOutSets.tex}
-
 For reasons that will become clearer in Section~\ref{sec:SyncEnv} (Synchronization Environment),
 we define querying the ``environment effect'' (read/mutate tag at some $\sporkx[\sporkz_i^*]$) of $\sporkTrPostAccess$ trace events.
 We can also query the qualitative timeline mask of such trace events.
@@ -42,3 +38,6 @@ and $\sporkvPost: \sporkVPost$ (subset of $\sporkVert$) denoting vertices $(\spo
 & \sporkvMask(\sporkTrPostAccess(\_, \_, \_, \_, \_, \_, \sporkQtlMask, \_)) = \sporkQtlMask
 \label{eq:vMask}
 \end{sporkBulletAlign}
+
+\input{TraceConstructors.tex}
+\input{InOutSets.tex}

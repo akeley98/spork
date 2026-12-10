@@ -1,5 +1,7 @@
 \sporkSubsection{Trace Atomics}{sec:TraceAtomics}
 
+\input{AtomicEdges.tex}
+
 Atomic operations arguably undermine our viewpoint of sequential-parallel equivalence.
 We nevertheless model them so that we can include the atomic TMA reduce instruction (Section~\ref{sec:TmaLimitations}).
 Our strategy is to rubber stamp that two atomic mutations are always\footnote{
@@ -47,8 +49,6 @@ So, forming trace edges with any other sort of trace event (synchronization, or 
 relies only on edges witnessed by observers $(\sporktid, \sporkqtlNat)$
 with $\sporktid \in \sporktidMap(\sporksigma)$ only,
 avoiding implicit synchronization with other threads (Figure~\ref{fig:AtomicEdges}).
-
-\input{AtomicEdges.tex}
 
 We currently model only device-scope atomics (full single GPU),
 which matches the project scope of executing kernels on a single GPU.
