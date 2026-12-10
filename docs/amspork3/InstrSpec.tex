@@ -11,7 +11,9 @@ are distributed across 4 warps with 16 rows each; this is specified by making th
 D dimension distributed, with a thread pitch of 32.
 That the actual D parameter is correctly distributed is checked by distributed memory analysis (Section~\ref{sec:DataLayout}).
 Pre-existing Exo backend checks enforce that the formal parameter $\sporkmem$ type and
-non-distributed dimension strides (if any) must match those of the actual parameter.
+non-distributed dimension strides\footnote{Gap:
+we check the actual parameter's per-dimension strides match the formal parameter's expected per-dimension strides (if any),
+but don't do any checking of pointer alignment.} (if any) must match those of the actual parameter.
 Each instruction also specifies its expected device scope (CPU or CUDA),
 and, for CUDA instructions, its expected collective unit $\sporkcollUnit$.
 CPU instructions must be called only outside CUDA device function blocks.
