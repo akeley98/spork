@@ -1,5 +1,4 @@
 \magicSubsection{Mbarrier Usage}{sec:MbarrierUsage}
-% no-VF: cuda_temporal is removed: use cuda_async_proxy_retired for the "data ready" Arrive after TMA with trailing barriers, and for the consumer "buffer free" Arrive and producer Await before TMA overwrites.
 
 A barrier variable $z$ with mbarrier barrier mechanism may be declared with
 
@@ -7,13 +6,22 @@ A barrier variable $z$ with mbarrier barrier mechanism may be declared with
 
 \texttt{insert\_barrier\_alloc(\codecomment{...}, $z$, [$e^*$], CudaMbarrierPreArrive(pre\_arrive), \codecomment{...})}
 
-The first synchronization timeline (def~\ref{sec:gSyncTL}) $\tau_s^\mathrm{pre}$ for the \lighttt{Arrive} should be \lighttt{cuda\_in\_order}, \lighttt{Sm80\_cp\_async}, or \lighttt{cuda\_temporal}.
-The second synchronization timeline $\tau_s^\mathrm{post}$ for the \lighttt{Await} should be \lighttt{cuda\_in\_order}, \lighttt{cuda\_generic\_and\_async\_proxy}, or \lighttt{cuda\_temporal}.
-(Avoid using \lighttt{cuda\_generic\_and\_async\_proxy} unless required; in particular guarding against write-after-read (WAR) hazards for a producer warp using TMA requires only \lighttt{cuda\_temporal} for the producer warp's \lighttt{Await}).
+The first synchronization timeline (def~\ref{sec:gSyncTL}) $\tau_s^\mathrm{pre}$ for the \lighttt{Arrive} must be \lighttt{cuda\_in\_order}, \lighttt{cuda\_async\_proxy\_retired}, \lighttt{cuda\_generic\_or\_async\_proxy}, or \lighttt{Sm80\_cp\_async}.
+The second synchronization timeline $\tau_s^\mathrm{post}$ for the \lighttt{Await} must be one of the valid $\tau_s^\mathrm{pre}$ values except \lighttt{Sm80\_cp\_async}.
 For TMA-to-SMEM instructions, use a trailing barrier expression for the instruction directly (Section~\ref{sec:Tma}).
 
-\redBox{Outdated, now handled by \texttt{arrive\_count} init, 2026-11-07:}
-An implicit \lighttt{Arrive(empty\_sync\_tl)} occurs immediately after allocation for each barrier array element whose index on the managed ring buffer dimension (def~\ref{sec:gManagedRingBuffer}) is less than \lighttt{pre\_arrive}.
+The mbarriers are subject to distributed memory analysis (Section~\ref{sec:DistributedMemory}) with native unit
+\lighttt{cuda\_cta\_in\_cluster}.
+In \lighttt{Arrive} statements and trailing barrier expressions,
+the distributed dimensions may be indexed with intervals \lighttt{0:E} where \lighttt{E} is the extent of the indexed dimension;
+this is \myKeyA{multicasting}.
+For a given mbarrier's \lighttt{Arrive} statements,
+the number of CTAs involved in the multicasting and the number of threads in the executing thread collective are invariant.
+The \myKeyA{expected arrival count} of the mbarrier is equal to the product of the two numbers.
+
+Each barrier element is initialized with an arrive count of 0,
+except for barrier array elements whose index on the managed ring buffer dimension (def~\ref{sec:gManagedRingBuffer}) is less than \lighttt{pre\_arrive};
+these elements are initialized with an arrive count equal to the expected arrival count.
 For the base class \lighttt{CudaMbarrier}, \lighttt{pre\_arrive=0}.
 
 \mainKey{Statically-checked Requirements:}
@@ -27,9 +35,13 @@ For the base class \lighttt{CudaMbarrier}, \lighttt{pre\_arrive=0}.
 \end{itemize}
 
 \mainKey{Abstract Machine Requirements:}
+
+An executed \lighttt{Arrive} statement references a certain set of barrier elements;
+each set element's arrive count is incremented by the number of threads in the thread collective executing the statement.
+The arrive count for each barrier element must equal the underlying mbarrier's expected arrival count,
 \begin{itemize}
-  \item One-shot arrive: arrive count for each barrier element must be 1 at the end of its lifetime.\\
-    \redBox{Outdated, 2026-11-07:} now the arrive count directly models the underlying CUDA arrive count.
+  \item when an \lighttt{Await} is executed referencing that barrier element, and,
+  \item when the barrier element is freed.
 \end{itemize}
 
 % multicast, guarding, hidden ring buffer & why ...
