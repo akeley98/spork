@@ -8,10 +8,12 @@ so we only encode details of mapping threads within clusters.
 The key concept is that the threads within the cluster are arranged lexicographically into a multidimensional point lattice,
 and control variable values in $\sporksigma:\sporkSigma$ select a ``box'' of threads within the lattice.
 
-The collective tiling consists of a tuple of \emph{collective dimension descriptors} $\sporkdim: \sporkDim$,
-each consisting of an \emph{extent} $\sporkdimExt(\sporkdim): \mathbb{N}$,
-a \emph{box size} $\sporkdimBox(\sporkdim): \mathbb{N}$,
-and an \emph{offset} $\sporkdimOff(\sporkdim): \sporkSigma \to \mathbb{N}$ that is an affine function of \texttt{for $\sporkx$ in cuda\_threads} iterator values $\sporksigma(\sporkx)$.
+The collective tiling consists of a tuple $(\sporkdim_{\sporkz})_{\sporkz}$
+of \emph{collective dimension descriptors} $\sporkdim: \sporkDim$,
+each consisting of an \emph{extent} $\sporkdimExt_{\sporkz}: \mathbb{N}$,
+a \emph{box size} $\sporkdimBox_{\sporkz}: \mathbb{N}$,
+and an \emph{offset} $\sporkdimOff_{\sporkz}: \sporkSigma \to \mathbb{N}$
+that is an affine function of \texttt{for $\sporkx$ in cuda\_threads} iterator values $\sporksigma(\sporkx)$.
 
 The Cartesian product of the extents gives the point lattice,
 with points corresponding to the local thread indices lexicographically.
@@ -23,9 +25,9 @@ the per-dimension offset and box determine (from given $\sporksigma$)
 the specific ranges of local thread indices selected by $\sporktidMap(\sporksigma)$,
 as follows:
 \begin{align*}
-    & \textbf{let } \textgpu{toLocal}(\sporkz_0, \ldots, \sporkz_{n-1}) = \sum_{i=0}^{n-1} \sporkz_i \prod_{j=i+1}^{n-1} \sporkdimExt(\sporkdim_j) \textbf{ in}
+    & \textbf{let } \textgpu{toLocal}(\sporkz_0, \ldots, \sporkz_{n-1}) = \sum_{i=0}^{n-1} \sporkz_i \prod_{j=i+1}^{n-1} \sporkdimExt_j \textbf{ in}
     & \sporkComment{ (lexicographical ordering)} \\
-    & \textbf{let } \textgpu{Range}(i) = \{ \sporkz + \sporkdimOff(\sporkdim_i)(\sporksigma) \mid \sporkz \in 0..\sporkdimBox(\sporkdim_i) - 1 \} \textbf{ in}
+    & \textbf{let } \textgpu{Range}(i) = \{ \sporkz + \sporkdimOff_i(\sporksigma) \mid \sporkz \in 0..\sporkdimBox_i - 1 \} \textbf{ in}
     & \sporkComment{ ($i^\text{th}$ dim selected range)} \\
     & \{ \textgpu{toLocal}(\sporkz^*) \mid \sporkz^* \in \textgpu{Range}(0) \times \cdots \times \textgpu{Range}(n-1) \}
 \end{align*}
