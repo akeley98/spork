@@ -17,7 +17,7 @@ CUTLASS~\cite{cutlass} and ThunderKittens~\cite{thunderkittens} are C++ template
 Instead of hiding CUDA behind rigid abstractions, they provide composable, architecture-aware primitives that integrate with raw CUDA code.
 This approach lets programmers work at the tile level when convenient, yet seamlessly drop to thread-level operations when fine control is needed.
 %
-CuTe~\cite{cute}, introduced in CUTLASS 3.0, offers flexible abstraction for defining tensor layouts and transformations.
+CuTe~\cite{cute}, introduced in CUTLASS 3.0, offers flexible abstractions for defining tensor layouts and transformations.
 %
 While these libraries are effective engineering toolkits, they do not provide safety guarantees or whole-program analyses for async instructions and synchronization statements.
 
