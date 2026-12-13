@@ -1,3 +1,5 @@
+\input{TopLineResults.tex}
+
 \sporkSubsection{CUDA Runtime Results}{sec:CudaResults}
 
 We implemented GEMM kernels for the \texttt{sm\_80} and \texttt{sm\_90a} architectures,
@@ -42,8 +44,6 @@ Here we ran into some expressivity issues with \sporkName{},
 including having to specialize specifically for \texttt{K=512}.
 We discuss cooperative vs. ping-pong scheduling, and the \texttt{K=512} limit, in Appendix~\ref{sec:PingPongAppendix}.
 
-\input{Sm80Plots.tex}
-
 \sporkMainKey{\texttt{sm\_80} GEMM:}
 These kernels accelerate GEMM with 16-byte \texttt{cp.async} and warp-tile \texttt{mma} instructions.
 Unlike the \texttt{sm\_90a} GEMM kernel,
@@ -68,6 +68,8 @@ rather than reading SMEM directly as \texttt{wgmma} does,
 leading to a large number of executed instructions
 corresponding to pointer and index arithmetic (Figure~\ref{fig:Sm80ncu}).
 
+\input{Sm80Plots.tex}
+
 \input{Sm80ncu.tex}
 
 We also had difficulty forcing uniform register usage (for storing warp-convergent values),
@@ -85,6 +87,11 @@ uniform register usage.
 We did not retrofit this to Exo for mapping index variables to uniform registers,
 because Exo had no provision for custom instructions that produce $\sporkcontrol$-typed values,
 rather than data-typed values.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% Bespoke FloatBarrier added by eye: could easily become obsolete.
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\FloatBarrier
 
 \input{FaPlots.tex}
 
