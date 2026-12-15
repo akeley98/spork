@@ -1,0 +1,452 @@
+%% COPY AND PASTED AD-HOC FOR PROPOSAL
+
+%% amspork3_defs.tex: document-specific packages and macros for amspork3 (paper and decks).
+%% Loaded by main.tex (and decks) after copied_styles/spork_style.tex and code_to_tex_support.tex.
+%% Generic look (colors, boxes, \spork... text macros, TikZ styles) lives in spork_style.tex;
+%% only notation specific to this document goes here.
+
+%% Math notation packages (formerly from the legacy whitepaper_common.tex).
+\usepackage[mathscr]{euscript}
+\usepackage{mathpartir}
+\usepackage{stmaryrd}
+
+%% "Bullet list" of definitions ({\color{gray}\bullet\,} per item; TraceVertices.tex, TraceConcatChk.tex):
+%% an align that may page-break, but end lines inside one bullet with \\* so breaks fall only between bullets.
+\newenvironment{sporkBulletAlign}{\allowdisplaybreaks\align}{\endalign}
+
+%% Natural-width box for centering listings in figures (ScopeExample.tex).
+\usepackage{varwidth}
+
+\newcommand{\abs}[1]{\left\vert #1 \right\vert}
+
+% NOTE: This is not consistently used (and is a holdover from the old PLDI submission; future usage is not required).
+% If "Exo-GPU" actually gets changed for some reason, this will require manual updating (and fixing "a" vs "an").
+\newcommand{\sporkName}{Exo-GPU}
+
+%% Thesis title (TitlePage.tex, AbstractPage.tex); MIT requires the two pages to match.
+\newcommand{\sporkThesisTitle}{Exo-GPU: Safe, Imperative, User-schedulable Programming for Tensor Cores}
+%% Label column width for the title page signature block (TitlePage.tex sets it).
+\newlength{\sporkTitleLabelWidth}
+
+\newcommand{\sporkGrammarStuff}{
+    \footnotesize
+    \centering
+    \arraycolsep=1.8pt\def\arraystretch{1.0}
+    \setlength{\tabcolsep}{2pt}
+}
+\newcommand{\sporkSemanticsStuff}{
+    \centering
+    \small
+}
+
+% Current convention is GPU-specific math mode symbols are in sans serif.
+\newcommand{\textgpu}[1]{\textsf{#1}}
+
+\newcommand{\notPaperLink}[2]{#2}
+
+% \sporkUS[opt]{label}{base}: descriptive label under a symbol, without wrecking prose line spacing.
+% Stacked (\underset) in display style or when \sporkForceStacktrue (set at the top of non-code figures);
+% plain subscript base_label in inline math otherwise.
+% A non-empty opt always stacks, with opt as an ordinary subscript of base (base_opt over label).
+\newif\ifsporkForceStack
+\newcommand{\sporkUS}[3][]{%
+  \if\relax\detokenize{#1}\relax
+    \ifsporkForceStack \underset{#2}{#3}%
+    \else \mathchoice{\underset{#2}{#3}}{{#3}_{#2}}{{#3}_{#2}}{{#3}_{#2}}\fi
+  \else \underset{#2}{{#3}_{#1}}\fi}
+% Captions are prose even inside a figure: undo \sporkForceStacktrue there.
+% Paper only: decks (beamer) don't load the caption package.
+\ifdefined\DeclareCaptionFont
+  \DeclareCaptionFont{sporkNoForceStack}{\sporkForceStackfalse}
+  \captionsetup{font+=sporkNoForceStack}
+\fi
+\definecolor{barriercolor}{HTML}{BB00BB}
+%% CPU vs GPU code: Intel-ish sky blue, NVIDIA-ish yellow-green.
+\definecolor{cpuColor}{HTML}{00A3E0}
+\definecolor{gpuColor}{HTML}{76B900}
+
+%% "Highlight changes" form of small step semantic rules.
+%% In case of haters, redefine macros so they generate normal verbose rules.
+%% i.e. redefine so \sporkRule generates the \langle ... \rangle \to \langle ... \rangle
+%% rule with the LHS/RHS substitution of each \sporkSub.
+%% Intentionally subdued colors (they are a pure scanning convenience; \blacktriangleright clearly separates).
+%% Reserve more bold colors for more important info.
+%% However, contrast with white background is important
+%% as the bounds of the surrounding box affect the meaning.
+\definecolor{sporkSubLhsColor}{HTML}{000000}
+\definecolor{sporkSubRhsColor}{HTML}{006000}
+\definecolor{sporkSubBoxColor}{HTML}{D8D8D8}
+\newcommand{\sporkRule}[1]{
+  \notPaperLink{sec:Semantics}{\hookrightarrow}
+  \langle #1 \rangle
+}
+%% \sporkSub usage policy (internal; the reader only gets the definition in Semantics.tex):
+%% * Box only what changes. With exceptions (below), unchanged context (operators, statement keywords, siblings)
+%%   stays outside the box, even prefix/postfix context like -\sporkSub{..}{..} or \sporkSub{..}{..}:e.
+%% * Box \sporksigma and \sporktr^* only in rules that can change them;
+%%   an unboxed \sporksigma / \sporktr^* tells the reader the rule cannot change it.
+%% * Substitution is purely syntactic and never reaches inside subscripts/superscripts:
+%%   \sporktr^*_1 is a metavariable name, not \sporktr^* with something substituted.
+%% * Either side may be empty (inserted or deleted syntax); write \sporkSubNothing for the empty side
+%%   so the box doesn't collapse and the gap reads as intentional, e.g. \sporkSub{\sporkSubNothing}{\sporks'\texttt{;}}.
+%% * Prefer duplicating a small unchanged neighbor over an empty side that deletes a suffix/prefix:
+%%   strip annotations as \sporkSub{\sporkwz \# \sporkwinAnn}{\sporkwz}, not \sporkwz\sporkSub{\#\sporkwinAnn}{\sporkSubNothing}.
+%%   Reserve empty sides for inserting/deleting whole syntax units (C-ForIter).
+%% * Don't use empty sides to "unwrap" a child statement to a higher AST level
+%%   (C-IfTrue, C-CudaWarps, C-CudaDeviceFunction): box the whole construct being replaced.
+%%   Un-sequencing counts as lifting too: C-SeqDone boxes all of pass;s, not \sporkSub{pass;}{\sporkSubNothing}s.
+%%   Inserting a sibling before an otherwise-unchanged node is fine (C-ForIter).
+%% * Axioms that replace a construct with something unrelated (C-IfFalse -> pass)
+%%   box the whole construct.
+%% Em-width blank for an empty \sporkSub side.
+\newcommand{\sporkSubNothing}{\quad}  % Redefine to nothing for the "in case of haters" scenario.
+\newcommand{\sporkSub}[2]{
+  {\color{sporkSubBoxColor} \setlength{\fboxrule}{0.75pt}\setlength{\fboxsep}{0.5pt} \boxed{
+  {\color{sporkSubLhsColor} #1}
+  \hspace{-2pt}
+  \notPaperLink{sec:Semantics}{\color{lightgray}\blacktriangleright}
+  \hspace{-2pt}
+  {\color{sporkSubRhsColor} #2}}}
+}
+\newcommand{\sporkSubLhsOnly}[2]{
+  {\color{sporkSubLhsColor} #1}
+}
+\newcommand{\sporkSubRhsOnly}[2]{
+  {\color{sporkSubRhsColor} #2}
+}
+
+\newcommand{\sporkTodoLink}{\sporkRed{TODO link}}
+
+% Commit links: the hash is shown as the link text and used in the GitHub tree URL.
+% \sporkGitHubCommit{owner/repo}{hash}
+\newcommand{\sporkGitHubCommit}[2]{\sporkWebText{#2}{https://github.com/#1/tree/#2}}
+\newcommand{\sporkExoCommit}[1]{\sporkGitHubCommit{exo-lang/exo}{#1}}
+\newcommand{\sporkBenchCommit}[1]{\sporkGitHubCommit{akeley98/sporkbench}{#1}}
+
+%% Convention: sporkSymbolName or sporksymbolName
+%% Capitalization is based on camel case,
+%% except the first character case must match the actual text case exactly.
+
+%% Basic Grammar
+\newcommand{\sporkbool}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{bool}}}}
+\newcommand{\sporkBool}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{Bool}}}}
+\newcommand{\sporkTrue}{\mathord{\notPaperLink{fig:BasicGrammar}{\texttt{True}}}}
+\newcommand{\sporkFalse}{\mathord{\notPaperLink{fig:BasicGrammar}{\texttt{False}}}}
+\newcommand{\sporkf}{\mathord{\notPaperLink{fig:BasicGrammar}{f}}}
+\newcommand{\sporkF}{\mathord{\notPaperLink{fig:BasicGrammar}{\mathbf{F}}}}
+\newcommand{\sporkfBehavior}{\mathord{\notPaperLink{fig:BasicGrammar}{f.\textgpu{behavior}}}}
+\newcommand{\sporkr}{\mathord{\notPaperLink{fig:BasicGrammar}{r}}}
+\newcommand{\sporkvalue}{\mathord{\notPaperLink{fig:BasicGrammar}{v}}}  % Naming convention exception (avoid clash with vertex v)
+\newcommand{\sporkValue}{\mathord{\notPaperLink{fig:BasicGrammar}{\mathbb{V}}}}  % Naming convention exception (avoid clash with vertex set V)
+\newcommand{\sporkR}{\mathord{\notPaperLink{fig:BasicGrammar}{\mathbb{R}}}}
+\newcommand{\sporkx}{\mathord{\notPaperLink{fig:BasicGrammar}{x}}}
+\newcommand{\sporkX}{\mathord{\notPaperLink{fig:BasicGrammar}{\mathbb{X}}}}
+\newcommand{\sporkextern}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{extern}}}}
+\newcommand{\sporkz}{\mathord{\notPaperLink{fig:BasicGrammar}{z}}}
+\newcommand{\sporkZ}{\mathord{\notPaperLink{fig:BasicGrammar}{\mathbb{Z}}}}
+\newcommand{\sporkmem}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{mem}}}}
+\newcommand{\sporkcontrol}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{control}}}}
+\newcommand{\sporkprim}{\mathord{\notPaperLink{fig:BasicGrammar}{\textrm{prim}}}}
+\newcommand{\sporkspecialWindow}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{specialWindow}}}}
+\newcommand{\sporkbarMech}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{barMech}}}}
+\newcommand{\sporkmut}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{mut?}}}}
+\newcommand{\sporkMut}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{Mut?}}}}
+\newcommand{\sporkread}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{read}}}}
+\newcommand{\sporkmutate}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{mutate}}}}
+\newcommand{\sporksigma}{\mathord{\notPaperLink{fig:BasicGrammar}{\sigma}}}
+\newcommand{\sporkSigma}{\mathord{\notPaperLink{fig:BasicGrammar}{\Sigma}}}
+\newcommand{\sporktid}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{tid}}}}
+\newcommand{\sporkTid}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{Tid}}}}
+\newcommand{\sporkTidPost}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{post}}{\textgpu{Tid}}}}}  % Formerly \sporkTidNew
+\newcommand{\sporkTidFence}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{fence}}{\textgpu{Tid}}}}}
+\newcommand{\sporkTidArrive}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{arrive}}{\textgpu{Tid}}}}}
+\newcommand{\sporkTidAwait}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{await}}{\textgpu{Tid}}}}}
+\newcommand{\sporkTidPre}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{pre}}{\textgpu{Tid}}}}}  % Formerly \sporkTidReq
+\newcommand{\sporkTidAll}{\mathord{\notPaperLink{fig:BasicGrammar}{\sporkUS{\textrm{all}}{\textgpu{Tid}}}}}
+\newcommand{\sporktidMap}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{tidMap}}}}
+\newcommand{\sporkTidMap}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{TidMap}}}}
+\newcommand{\sporkloopMode}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{loopMode}}}}
+\newcommand{\sporkLoopMode}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{LoopMode}}}}
+\newcommand{\sporkcollUnit}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{collUnit}}}}
+\newcommand{\sporkCollUnit}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{CollUnit}}}}
+\newcommand{\sporkwarpName}{\mathord{\notPaperLink{fig:BasicGrammar}{\textgpu{warpName}}}}
+
+%% Window Grammar
+\newcommand{\sporkqtl}{\mathord{\notPaperLink{fig:WindowGrammar}{\textgpu{qtl}}}}
+\newcommand{\sporkQtl}{\mathord{\notPaperLink{fig:WindowGrammar}{\textgpu{Qtl}}}}
+\newcommand{\sporkQtlPre}{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS{\textrm{pre}}{\textgpu{Qtl}}}}}
+\newcommand{\sporkqtlInit}{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS{\textrm{init}}{\textgpu{qtl}}}}}
+\newcommand{\sporkQtlAtom}{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS{\textrm{atom}}{\textgpu{Qtl}}}}}
+% Optional subscript forces the stacked form (see \sporkUS).
+\newcommand{\sporkQtlMask}[1][]{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS[#1]{\textrm{mask}}{\textgpu{Qtl}}}}}
+\newcommand{\sporkQtlArrive}{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS{\textrm{arrive}}{\textgpu{Qtl}}}}}
+\newcommand{\sporkQtlAwait}{\mathord{\notPaperLink{fig:WindowGrammar}{\sporkUS{\textrm{await}}{\textgpu{Qtl}}}}}
+\newcommand{\sporkc}{\mathord{\notPaperLink{fig:WindowGrammar}{{c}}}}
+\newcommand{\sporkcz}{\mathord{\notPaperLink{fig:WindowGrammar}{\overset{z}{c}}}}
+\newcommand{\sporkw}{\mathord{\notPaperLink{fig:WindowGrammar}{{w}}}}
+\newcommand{\sporkwH}{\mathord{\notPaperLink{fig:WindowGrammar}{\overset{\#}{w}}}}
+\newcommand{\sporkwz}{\mathord{\notPaperLink{fig:WindowGrammar}{\overset{z}{w}}}}
+\newcommand{\sporkwzH}{\mathord{\notPaperLink{fig:WindowGrammar}{\overset{z\#}{w}}}}
+\newcommand{\sporkwScalarH}{\mathord{\notPaperLink{fig:WindowGrammar}{\overset{\bullet\#}{w}}}}
+\newcommand{\sporkwinAnn}{\mathord{\notPaperLink{fig:WindowGrammar}{\textgpu{winAnn}}}}
+\newcommand{\sporkWinAnn}{\mathord{\notPaperLink{fig:WindowGrammar}{\textgpu{WinAnn}}}}
+
+%% Expression Grammar
+\newcommand{\sporkBinOp}{\mathord{\notPaperLink{fig:expr}{\textrm{BinOp}}}}
+\newcommand{\sporkexpr}{\mathord{\notPaperLink{fig:expr}{e}}}  % Naming convention exception (avoid clash with edge e)
+\newcommand{\sporkeLo}{\mathord{\notPaperLink{fig:expr}{e_\mathrm{lo}}}}
+\newcommand{\sporkeHi}{\mathord{\notPaperLink{fig:expr}{e_\mathrm{hi}}}}
+\newcommand{\sporkExpr}{\mathord{\notPaperLink{fig:expr}{\textrm{Expr}}}}
+
+%% Statement Grammar
+\newcommand{\sporks}{\mathord{\notPaperLink{fig:stmt}{s}}}
+\newcommand{\sporkStmt}{\mathord{\notPaperLink{fig:stmt}{\textrm{Stmt}}}}
+\newcommand{\sporkMutateOpSet}{\notPaperLink{fig:stmt}{\{\texttt{=},\texttt{+=}\}}}
+\newcommand{\sporkfBarH}{\mathord{\notPaperLink{fig:stmt}{\overset{\#}{\textgpu{fBar?}}}}}
+\newcommand{\sporkfBarZ}{\mathord{\notPaperLink{fig:stmt}{\overset{z}{\textgpu{fBar?}}}}}
+
+%% Procedure Grammar
+\newcommand{\sporkformalParam}{\mathord{\notPaperLink{fig:ProcGrammar}{\textrm{formalParam}}}}
+\newcommand{\sporkFormalParam}{\mathord{\notPaperLink{fig:ProcGrammar}{\textrm{FormalParam}}}}
+\newcommand{\sporkp}{\mathord{\notPaperLink{fig:ProcGrammar}{p}}}
+\newcommand{\sporkProc}{\mathord{\notPaperLink{fig:ProcGrammar}{\textrm{Proc}}}}
+
+%% Sequential / parallel interpretation of a procedure (SystemOverview.tex, RewriteFlow.tex).
+\newcommand{\sporkseqInterp}[1]{\textgpu{seq}\left\llbracket #1 \right\rrbracket}
+\newcommand{\sporkparInterp}[1]{\textgpu{par}\left\llbracket #1 \right\rrbracket}
+
+%% Unique Variable Names
+\newcommand{\sporkalphaRename}{\mathord{\notPaperLink{sec:UniqueVariableNames}{\alpha\textrm{-rename}}}}
+\newcommand{\sporkbinder}{\notPaperLink{sec:UniqueVariableNames}{\textbf{\textrm{($\sporkx$-binder)}}}}
+
+%% Window Semantics
+\newcommand{\sporkWindowSub}{\notPaperLink{fig:WindowSubSemantics}{\overset{\textrm{win}}{\mapsto}}}
+\newcommand{\sporkWunroll}{\notPaperLink{fig:WindowUnrollSemantics}{\textrm{Wunroll}}}
+\newcommand{\sporkWvalues}{\notPaperLink{fig:WindowUnrollSemantics}{\textrm{Wvalues}}}
+
+%% Trace Grammar
+\newcommand{\sporktr}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{tr}}}}
+\newcommand{\sporkTr}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{Tr}}}}
+\newcommand{\sporkTrPostAccess}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{TrPostAccess}}}}  % Formerly \sporkTrNewAccess
+\newcommand{\sporkTrFence}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{TrFence}}}}
+\newcommand{\sporkTrArrive}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{TrArrive}}}}
+\newcommand{\sporkTrAwait}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{TrAwait}}}}
+\newcommand{\sporkTrPreAccess}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{TrPreAccess}}}}  % Formerly \sporkTrReqCanAccess
+
+%% Control Semantics
+\newcommand{\sporkCSeqStep}{\notPaperLink{fig:ControlSemantics}{\textsc{C-SeqStep}}}
+\newcommand{\sporkCSeqDone}{\notPaperLink{fig:ControlSemantics}{\textsc{C-SeqDone}}}
+\newcommand{\sporkCIfStep}{\notPaperLink{fig:ControlSemantics}{\textsc{C-IfStep}}}
+\newcommand{\sporkCIfFalse}{\notPaperLink{fig:ControlSemantics}{\textsc{C-IfFalse}}}
+\newcommand{\sporkCIfTrue}{\notPaperLink{fig:ControlSemantics}{\textsc{C-IfTrue}}}
+\newcommand{\sporkCCudaWarps}{\notPaperLink{fig:ControlSemantics}{\textsc{C-CudaWarps}}}
+\newcommand{\sporkCCudaDeviceFunction}{\notPaperLink{fig:ControlSemantics}{\textsc{C-CudaDeviceFunction}}}
+\newcommand{\sporkCForStepLo}{\notPaperLink{fig:ControlSemantics}{\textsc{C-ForStepLo}}}
+\newcommand{\sporkCForStepHi}{\notPaperLink{fig:ControlSemantics}{\textsc{C-ForStepHi}}}
+\newcommand{\sporkCForIter}{\notPaperLink{fig:ControlSemantics}{\textsc{C-ForIter}}}
+\newcommand{\sporkCForDone}{\notPaperLink{fig:ControlSemantics}{\textsc{C-ForDone}}}
+\newcommand{\sporkCAssertStep}{\notPaperLink{fig:ControlSemantics}{\textsc{C-AssertStep}}}
+\newcommand{\sporkCAssertPass}{\notPaperLink{fig:ControlSemantics}{\textsc{C-AssertPass}}}
+
+%% Expr Semantics
+\newcommand{\sporkERead}{\notPaperLink{fig:ExprSemantics}{\textsc{E-Read}}}
+\newcommand{\sporkENegate}{\notPaperLink{fig:ExprSemantics}{\textsc{E-Negate}}}
+\newcommand{\sporkEBinOpLhs}{\notPaperLink{fig:ExprSemantics}{\textsc{E-BinOpLhs}}}
+\newcommand{\sporkEBinOpRhs}{\notPaperLink{fig:ExprSemantics}{\textsc{E-BinOpRhs}}}
+\newcommand{\sporkEExternArg}{\notPaperLink{fig:ExprSemantics}{\textsc{E-ExternArg}}}
+
+%% Data Semantics
+\newcommand{\sporkDStepLhs}{\notPaperLink{fig:DataSemantics}{\textsc{D-StepLhs}}}
+\newcommand{\sporkDStepRhs}{\notPaperLink{fig:DataSemantics}{\textsc{D-StepRhs}}}
+\newcommand{\sporkDAssign}{\notPaperLink{fig:DataSemantics}{\textsc{D-Assign}}}
+\newcommand{\sporkDReduce}{\notPaperLink{fig:DataSemantics}{\textsc{D-Reduce}}}
+\newcommand{\sporkDWindowStmtStep}{\notPaperLink{fig:DataSemantics}{\textsc{D-WindowStmtStep}}}
+\newcommand{\sporkDWindowStmtSub}{\notPaperLink{fig:DataSemantics}{\textsc{D-WindowStmtSub}}}
+\newcommand{\sporkDAllocStep}{\notPaperLink{fig:DataSemantics}{\textsc{D-AllocStep}}}
+\newcommand{\sporkDFreeStep}{\notPaperLink{fig:DataSemantics}{\textsc{D-FreeStep}}}
+\newcommand{\sporkDAlloc}{\notPaperLink{fig:DataSemantics}{\textsc{D-Alloc}}}
+\newcommand{\sporkDFree}{\notPaperLink{fig:DataSemantics}{\textsc{D-Free}}}
+\newcommand{\sporkDCtrlStep}{\notPaperLink{fig:DataSemantics}{\textsc{D-CtrlStep}}}
+\newcommand{\sporkDCtrlVal}{\notPaperLink{fig:DataSemantics}{\textsc{D-CtrlVal}}}
+\newcommand{\sporkDInstrStepParam}{\notPaperLink{fig:DataSemantics}{\textsc{D-InstrStepParam}}}
+\newcommand{\sporkDInstrStepBarrier}{\notPaperLink{fig:DataSemantics}{\textsc{D-InstrStepBarrier}}}
+\newcommand{\sporkDInstrSub}{\notPaperLink{fig:DataSemantics}{\textsc{D-InstrSub}}}
+\newcommand{\sporkmFree}{\textgpu{mFree}}
+
+%% Pending Await Grammar
+\newcommand{\sporkaw}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{aw}}}}
+\newcommand{\sporkAw}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{Aw}}}}
+\newcommand{\sporkAwPost}{\mathord{\notPaperLink{fig:TraceConstructors}{\sporkUS{\textrm{post}}{\textgpu{Aw}}}}}  % Formerly \sporkAwNew
+\newcommand{\sporkAwFree}{\mathord{\notPaperLink{fig:TraceConstructors}{\sporkUS{\textrm{free}}{\textgpu{Aw}}}}}
+\newcommand{\sporkPendingAwait}{\mathord{\notPaperLink{fig:TraceConstructors}{\textgpu{PendingAwait}}}}
+
+%% Window Step Semantics
+\newcommand{\sporkWPoint}{\notPaperLink{fig:WindowStepSemantics}{\textsc{W-Point}}}
+\newcommand{\sporkWLo}{\notPaperLink{fig:WindowStepSemantics}{\textsc{W-Lo}}}
+\newcommand{\sporkWHi}{\notPaperLink{fig:WindowStepSemantics}{\textsc{W-Hi}}}
+\newcommand{\sporkWKeepAnnotation}{\notPaperLink{fig:WindowStepSemantics}{\textsc{W-KeepAnnotation}}}
+
+%% Window Sub Semantics
+\newcommand{\sporkWSubInitial}{\notPaperLink{fig:WindowSubSemantics}{\textsc{W-SubInitial}}}
+\newcommand{\sporkWSubPoint}{\notPaperLink{fig:WindowSubSemantics}{\textsc{W-SubPoint}}}
+\newcommand{\sporkWSubInterval}{\notPaperLink{fig:WindowSubSemantics}{\textsc{W-SubInterval}}}
+\newcommand{\sporkWSubMixed}{\notPaperLink{fig:WindowSubSemantics}{\textsc{W-SubMixed}}}
+\newcommand{\sporkWSubDone}{\notPaperLink{fig:WindowSubSemantics}{\textsc{W-SubDone}}}
+
+%% Window Unroll Semantics
+\newcommand{\sporkWEmpty}{\notPaperLink{fig:WindowUnrollSemantics}{\textsc{W-Empty}}}
+\newcommand{\sporkWUnion}{\notPaperLink{fig:WindowUnrollSemantics}{\textsc{W-Union}}}
+\newcommand{\sporkWRange}{\notPaperLink{fig:WindowUnrollSemantics}{\textsc{W-Range}}}
+\newcommand{\sporkWValues}{\notPaperLink{fig:WindowUnrollSemantics}{\textsc{W-Values}}}
+
+%% Sync Structural Semantics
+\newcommand{\sporkSAllocStep}{\notPaperLink{fig:SyncStructuralSemantics}{\textsc{S-AllocStep}}}
+\newcommand{\sporkSAlloc}{\notPaperLink{fig:SyncStructuralSemantics}{\textsc{S-Alloc}}}
+\newcommand{\sporkSArriveStep}{\notPaperLink{fig:SyncStructuralSemantics}{\textsc{S-ArriveStep}}}
+\newcommand{\sporkSAwaitStep}{\notPaperLink{fig:SyncStructuralSemantics}{\textsc{S-AwaitStep}}}
+
+%% SyncTraceHelpers
+\newcommand{\sporkTrNoAnnotationNoTrace}{\notPaperLink{fig:SyncTraceHelpers}{\textsc{Tr-NoAnnotationNoTrace}}}
+\newcommand{\sporkTrConvergentTid}{\notPaperLink{fig:SyncTraceHelpers}{\textsc{Tr-ConvergentTid}}}
+\newcommand{\sporkTrSeparateTid}{\notPaperLink{fig:SyncTraceHelpers}{\textsc{Tr-SeparateTid}}}
+\newcommand{\sporktrAccessHelper}{\mathord{\notPaperLink{fig:SyncTraceHelpers}{\textgpu{trAccessHelper}}}}
+\newcommand{\sporkinstrBarrierHelper}{\mathord{\notPaperLink{fig:SyncTraceHelpers}{\textgpu{instrBarrierHelper}}}}
+
+%% SyncTraceSemantics
+\newcommand{\sporkTrRead}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-Read}}}
+\newcommand{\sporkTrMutate}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-Mutate}}}
+\newcommand{\sporkTrInstrBarrier}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-InstrBarrier}}}
+\newcommand{\sporkTrInstrParam}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-InstrParam}}}
+\newcommand{\sporkTrFenceRule}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-Fence}}}
+\newcommand{\sporkTrArriveParam}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-ArriveParam}}}
+\newcommand{\sporkTrArriveRule}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-Arrive}}}
+\newcommand{\sporkTrAwaitParam}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-AwaitParam}}}
+\newcommand{\sporkTrAwaitRule}{\notPaperLink{fig:SyncTraceSemantics}{\textsc{Tr-Await}}}
+
+%% Trace Checks
+\newcommand{\sporkConcatRaw}{\mathord{\notPaperLink{sec:TraceChecks}{\sporkUS{\textgpu{raw}}{\texttt{++}}}}}
+
+%% Trace Vertices
+\newcommand{\sporkvert}{\mathord{\notPaperLink{sec:TraceVertices}{\textgpu{v}}}}  % Naming convention exception (avoid clash with value v)
+\newcommand{\sporkVert}{\mathord{\notPaperLink{sec:TraceVertices}{\textgpu{V}}}}  % Naming convention exception (avoid clash with value set V)
+\newcommand{\sporktrV}{\mathord{\notPaperLink{eq:trV}{\textgpu{trV}}}}
+\newcommand{\sporkob}{\mathord{\notPaperLink{sec:TraceVertices}{\textgpu{ob}}}}
+\newcommand{\sporkOb}{\mathord{\notPaperLink{sec:TraceVertices}{\textgpu{Ob}}}}
+\newcommand{\sporkObIn}{\mathord{\notPaperLink{fig:InOutSets}{\textgpu{Ob}^\mathrm{in}}}}
+\newcommand{\sporkObOut}{\mathord{\notPaperLink{fig:InOutSets}{\textgpu{Ob}^\mathrm{out}}}}
+\newcommand{\sporkAwIn}{\mathord{\notPaperLink{fig:InOutSets}{\textgpu{Aw}^\mathrm{in}}}}
+\newcommand{\sporkAwOut}{\mathord{\notPaperLink{fig:InOutSets}{\textgpu{Aw}^\mathrm{out}}}}
+\newcommand{\sporkvMask}{\mathord{\notPaperLink{eq:vMask}{\textgpu{vMask}}}}
+\newcommand{\sporkvEff}{\mathord{\notPaperLink{eq:vEff}{\textgpu{vEff}}}}
+
+% \sporkVPost[s], \sporkvPost[s]: optional subscript forces the stack (V_s over "post"; see \sporkUS).
+\newcommand{\sporkVPost}[1][]{\mathord{\notPaperLink{eq:vEff}{\sporkUS[#1]{\textrm{post}}{\textgpu{V}}}}}  % Formerly \sporkVNew
+\newcommand{\sporkTrPost}{\mathord{\notPaperLink{eq:vEff}{\sporkUS{\textrm{post}}{\textgpu{Tr}}}}}
+\newcommand{\sporkvPost}[1][]{\mathord{\notPaperLink{eq:vEff}{\sporkUS[#1]{\textrm{post}}{\textgpu{v}}}}}  % Formerly \sporkvNew
+
+%% Trace Edges
+\newcommand{\sporkedge}{\mathord{\notPaperLink{sec:TraceEdges}{\textgpu{e}}}}  % Naming convention exception (avoid clash with expr e)
+\newcommand{\sporkEdge}{\mathord{\notPaperLink{sec:TraceEdges}{\textgpu{E}}}}  % Naming convention exception (no clash; matches \sporkedge)
+\newcommand{\sporktrE}{\mathord{\notPaperLink{sec:TraceEdges}{\textgpu{trE}}}}
+\newcommand{\sporkEdgeArrow}[2]{({#1} \to {#2})}
+
+%% Trace Concatenation Check
+\newcommand{\sporkvReach}{\mathord{\notPaperLink{eq:vReach}{\textgpu{vReach}}}}  % Formerly \sporktrReach
+\newcommand{\sporkvPostOf}{\mathord{\notPaperLink{eq:vPostOf}{\textgpu{vPostOf}}}}  % Formerly \sporktrVPost, \sporktrVNew
+\newcommand{\sporkmutReqs}{\mathord{\notPaperLink{eq:mutReqs}{\textgpu{mutReqs}}}}
+\newcommand{\sporkPATH}{\mathord{\notPaperLink{eq:vReach}{\textrm{PATH}}}}
+\newcommand{\sporkConcatChk}{\mathord{\notPaperLink{eq:concatChk}{\sporkUS{\textgpu{chk}}{\texttt{++}}}}}
+\newcommand{\sporkisLegalChk}{\mathord{\notPaperLink{eq:concatChk}{\textgpu{isLegal}}}}
+
+%% Synchronization Environment
+\newcommand{\sporkenv}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{env}}}}
+\newcommand{\sporkEnv}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{Env}}}}
+\newcommand{\sporkEnvEff}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{EnvEff}}}}
+\newcommand{\sporkenvEff}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{envEff}}}}
+\newcommand{\sporkEnvVis}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{EnvVis}}}}
+\newcommand{\sporkenvVis}{\mathord{\notPaperLink{sec:SyncEnv}{\textgpu{envVis}}}}
+\newcommand{\sporksyncsWith}{\mathord{\notPaperLink{eq:syncsWith}{\textgpu{syncsWith}}}}
+\newcommand{\sporkConcatEnv}{\mathord{\notPaperLink{sec:SyncEnvConcat}{\sporkUS{\textgpu{env}}{\texttt{++}}}}}
+\newcommand{\sporkConcatVis}{\mathord{\notPaperLink{eq:ConcatVis}{\sporkUS{\textgpu{vis}}{\texttt{++}}}}}
+\newcommand{\sporkAugmentVis}{\mathord{\notPaperLink{eq:AugmentVis}{\sporkUS{\textgpu{vis}}{\triangleright}}}}  % Conditionally augment
+\newcommand{\sporkisLegalEnv}{\mathord{\notPaperLink{eq:envConcatPre}{\textgpu{isLegal}}}}
+\newcommand{\sporktoEnvTotal}{\mathord{\notPaperLink{eq:toEnvTotal}{\textgpu{toEnvTotal}}}}
+\newcommand{\sporkvVis}{\mathord{\notPaperLink{eq:vVis}{\textgpu{vVis}}}}
+\newcommand{\sporksqVis}{\mathord{\notPaperLink{eq:sqVis}{\sporkUS{\textgpu{vis}}{\sqsubseteq}}}}
+\newcommand{\sporksqEnv}{\mathord{\notPaperLink{eq:sqEnv}{\sporkUS{\textgpu{env}}{\sqsubseteq}}}}
+
+%% Warp Specialization
+\newcommand{\sporkwarpConfig}{\mathord{\notPaperLink{fig:CudaWarps}{\textgpu{warpConfig}}}}
+
+%% CollTiling
+\newcommand{\sporkdim}{\mathord{\notPaperLink{sec:CollTiling}{\textgpu{dim}}}}
+\newcommand{\sporkDim}{\mathord{\notPaperLink{sec:CollTiling}{\textgpu{Dim}}}}
+\newcommand{\sporkdimExt}{\sporkdim^\mathrm{ext}}
+\newcommand{\sporkdimMap}{\sporkdim^\mathrm{map}}
+\newcommand{\sporkdimBox}{\sporkdim^\mathrm{box}}
+
+%% SmemAppendix
+\newcommand{\sporkallocTrDetail}{\mathord{\notPaperLink{sec:SmemAppendix}{\textgpu{allocTrDetail}}}}
+\newcommand{\sporkfreeTrDetail}{\mathord{\notPaperLink{sec:SmemAppendix}{\textgpu{freeTrDetail}}}}
+
+%% Used in C-CudaDeviceFunction
+\newcommand{\sporkQtlStream}{\mathord{\sporkUS{\textrm{stream}}{\sporkQtl}}}
+
+%% Used in TraceAtomics
+\newcommand{\sporkqtlAt}{\sporkqtl_\mathrm{at}}
+\newcommand{\sporkqtlNat}{\sporkqtl_\mathrm{nat}}
+
+%% Trace event read/mutate labels (TraceIntro figures, 26.tex, amspork3.py listing comments).
+%% Wrapped in textgpu to force it to work in math mode.
+\newcommand{\sporkReadBullet}{\textgpu{$\circ$ read}}
+\newcommand{\sporkMutateBullet}{\textgpu{$\bullet$ mutate}}
+
+%% Shared figure helpers (fig_*_body.tex, used by main.tex and 26.tex).
+% Warp stack figure (fig_warpStack_body.tex), rendered before placing it (26.tex page overlay, fig_cudaWarps.tex).
+\newsavebox{\warpStackBox}
+
+% \sporkCudaWarpsBodyBracket{P}: "consumer only" bracket on the CudaWarps body of a CudaWarps listing
+% whose marks have prefix P (CudaWarps in 26.tex, CudaWarpsPaper in WarpSpecialization.tex), mirrored on
+% its right (the indentation leaves no room for the label on the left). body_top marks the end of the
+% body's longest line. Draws in its own remember picture overlay; revealed on step 3 (shown in paper).
+\newcommand{\sporkCudaWarpsBodyBracket}[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (bodyTop) at ([yshift=1.0ex]pic cs:#1-body_top);
+    \coordinate (bodyBot) at ([yshift=-0.7ex]pic cs:#1-body_bot);
+    \coordinate (bodyX) at ([xshift=3mm]bodyTop);
+    \draw [line width=1.2pt, draw=sporkBlueFg, spork reveal=<3->]
+      ([xshift=-1.5mm]bodyTop -| bodyX) -- (bodyTop -| bodyX)
+      -- node [right=1mm, text=sporkBlueFg, font=\bfseries] {consumer only} (bodyBot -| bodyX)
+      -- ([xshift=-1.5mm]bodyBot -| bodyX);
+  \end{tikzpicture}%
+}
+
+% \sporkSeqReqProp{<spec>}{i}: x[i], highlighted in \sporkBlue on <spec> only (0: never); otherwise an invisible box of
+% the same size (white on the white event box), so nothing moves between steps.
+\newcommand{\sporkSeqReqProp}[2]{{\colorlet{seqReqPropfg}{.}\colorlet{seqReqPropbg}{white}%
+  \sporkSlideOnly<#1>{\colorlet{seqReqPropfg}{sporkBlueFg}\colorlet{seqReqPropbg}{sporkBlueBg}}%
+  \color{seqReqPropfg}\colorbox{seqReqPropbg}{$\sporkx[#2]$}}}
+
+% TikZ styles for commentary on a diagram: a neutral gray box (keyword colors inside stay
+% meaningful) tied to what it describes by a gray `annotation line`.
+% Plain black!N grays on purpose, so restyling sporkGrayttColor doesn't change them.
+\tikzset{
+  annotation/.style={rectangle, draw=black!45, fill=black!3, rounded corners=1mm,
+    inner sep=1.5mm, align=left},
+  annotation line/.style={draw=black!45, thick},
+}
+
+% Aggressively mix floats with text; float-only pages only when nearly full.
+% This is especially for the results section, which has huge numbers of charts.
+% Fix any resulting overfills by hand.
+% I want my figures as close as possible to their discussion
+% and don't care about LaTeX's built-in notions of good typography,
+% or if other people think I should accept interrupting my reading experience 
+% with taking time to track down which of the next 4 pages "Figure 23" was in.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.5}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.92}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{4}
+\setcounter{totalnumber}{6}

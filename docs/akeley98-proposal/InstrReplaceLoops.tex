@@ -1,0 +1,34 @@
+% Adapted from the "Accelerator instructions (instr) replace loops" part of ../amspork3/26.tex
+% (Beamer columns -> centered boxes; listings and marks: proposal.py).
+\begin{figure}[b]
+\sporkCodeRule
+% Centered row: [6mm arrow room][cp.async listing][gap][58mm: mma listing + its right arrow].
+\centering
+\hspace*{6mm}%
+\begin{varwidth}[t]{0.5\linewidth}
+\sporkListing{intro_cp_async}
+% Loop -> instruction arrow left of the listing (inside the 6mm reserved above).
+\begin{tikzpicture}[remember picture, overlay, rounded corners=2mm]
+  \coordinate (loop) at ([xshift=-1mm]pic cs:intro_cp_async-loop);
+  \coordinate (instr) at ([xshift=-1mm]pic cs:intro_cp_async-instr);
+  \coordinate (leftX) at ([xshift=-5mm]loop);
+  \draw [spork arrow, draw=sporkMainColor] (loop) -- (leftX) -- (instr -| leftX) -- (instr);
+\end{tikzpicture}
+\end{varwidth}%
+\hspace{12mm}%
+\begin{minipage}[t]{58mm}
+\sporkListing{intro_mma}
+% Loop -> instruction arrow right of the longest line it passes;
+% fixed distance from the listing's left edge (mark `left`), i.e. the right edge of this minipage.
+\begin{tikzpicture}[remember picture, overlay, rounded corners=2mm]
+  \coordinate (rightX) at ([xshift=58mm]pic cs:intro_mma-left);
+  \coordinate (loop) at ([xshift=1mm]pic cs:intro_mma-loop);
+  \coordinate (instr) at ([xshift=1mm]pic cs:intro_mma-instr);
+  \draw [spork arrow, draw=sporkMainColor] (loop) -- (loop -| rightX) -- (instr -| rightX) -- (instr);
+\end{tikzpicture}
+\end{minipage}
+\caption{Accelerator instructions (\texttt{instr}) replace loops.
+We show GPU examples, but the functionality is pre-existing in Exo.}
+\label{fig:InstrReplaceLoops}
+\sporkCodeRule
+\end{figure}

@@ -1,0 +1,24 @@
+\sporkSubsection{Novelty}{sec:Novelty}
+
+Main novelty:
+\begin{itemize}
+  \item
+    Our approach of sequential-parallel equivalence as a basis for designing a user-schedulable programming language
+    with support for low-level optimized GPU programming (including explicit async instructions and user-specified synchronization).
+    This orthogonalizes the hard problems of ``functional equivalence'' and ``correct parallelism'',
+    enabling end-to-end correctness checking of user-scheduled imperative GPU programs.
+  \item
+    The conversion of trace semantics into equivalent, more efficient synchronization environment semantics.
+    The novelty of the \emph{existence} of this checking is somewhat eroded by the recent publication of
+    TensorRace~\cite{tensorrace} (Section~\ref{sec:RelatedSyncCheck}),
+    although Exo-GPU's problem domain (user-schedulable programming, not formal verification)
+    and approach differ.
+\end{itemize}
+Explicitly not novel by themselves are
+\begin{itemize}
+  \item The concept of a rewrite language, or a user-schedulable language.
+    It is the adaptation of this concept to the domain of low-level GPU programming that is novel.
+  \item Safe low-level GPU programming languages in general, such as Descend~\cite{descend}.
+    Exo-GPU is distinguished by supporting a larger vocabulary of features
+    (async accelerator instructions, split barriers, CUDA clusters).
+\end{itemize}

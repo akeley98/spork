@@ -1,0 +1,29 @@
+\sporkSection{Timeline}{sec:Timeline}
+
+Retrospective of how time was spent for the completed ``proposed'' thesis:
+
+\textbf{Nov 2024 -- Jan 2025:} Background research, study and re-implement \texttt{sm\_90a} (H100) \texttt{wgmma} cooperative GEMM kernel, write standalone prototype for synchronization environment semantics interpreter.
+
+\textbf{Jan 2025 -- Mar 2025:} Initial implementation of Exo-GPU with only scalar and basic \texttt{sm\_80} instruction support. Write Exo-GPU \texttt{sm\_80} GEMM.
+
+\textbf{Apr 2025 -- Aug 2025:} Expand Exo-GPU to support \texttt{wgmma}, TMA, mbarrier, async groups, atomics.
+Implement cooperative \texttt{sm\_90a} GEMM.
+
+\textbf{Sep 2025:} Implement Exo sync check based on earlier prototype.
+
+\textbf{Oct 2025 -- Nov 2025:} Write PLDI submission.
+
+\textbf{Dec 2025 -- Feb 2026:} Pay off tech debt and prepare for \texttt{sm\_100a} extension (Blackwell \texttt{tcgen05}).
+(This did not happen because my MEng, Luca Musk, left for Anthropic.)
+
+\textbf{Feb 2026 -- May 2026:} Second half of the project.
+Study \texttt{sm\_90a} ping-pong GEMM, \texttt{sm\_90a} FlashAttention, more efficient \texttt{sm\_80} GEMM kernels.
+Improve the expressivity of Exo-GPU to support use patterns not supported in the PLDI version of the language.
+Implement said kernels.
+
+\textbf{Jun 2026 -- Aug 2026:} Pause due to Adobe internship.
+
+\textbf{Sep 2026 -- Dec 2026:} Final data collection and write thesis.
+
+If I were to do it again, I would have done far more substantial background research on a corpus of example kernels rather than just focusing on cooperative GEMM and deferring the others to much later in the project.
+

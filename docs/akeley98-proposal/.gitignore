@@ -24,3 +24,5 @@ preview/
 # Build outputs: main.pdf, DECK.pdf, --frame jobs.
 # Caution: this also ignores hand-made PDF images; un-ignore those individually (!img/foo.pdf) or keep them in a subdirectory with its own rule.
 *.pdf
+# exocc output for proposal.py: generated proposal.c / proposal.h (+ debug/), only kept as proof the listings compile
+proposal/

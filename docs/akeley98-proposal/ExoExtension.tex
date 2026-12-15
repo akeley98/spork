@@ -1,0 +1,129 @@
+\sporkSubsection{Exo Extension}{sec:ExoExtension}
+
+To achieve our dual goals, we adopt the user-schedulable language approach,
+popularized by Halide~\cite{Halide:SIGGRAPH,Halide:CACM}.
+In this approach,
+programs are specified as a combination of an \emph{algorithm},
+which specifies in a simple way the intended computation of the program,
+and a \emph{schedule},
+which controls the transformation of the algorithm into optimized code.
+The schedule transformations are checked for correctness,
+and invalid schedules are flagged at compile time rather than silently producing incorrect code.
+This allows for both safety and a high degree of user control.
+
+Exo-GPU extends the existing Exo user-schedulable language~\cite{exo, exo2}.
+The language includes several existing features that are attractive for our goals:
+
+\begin{itemize}
+  \item Imperative design: an Exo procedure contains mutable tensors and loop nests.
+    The mutable tensors are allocated in an explicit memory type, and accesses are statically bounds checked.
+  \item Rewrites: Exo supports a library of rewrite rules that take an input procedure and a ``cursor''
+    (pointing to a portion of the procedure to modify) and produce an output modified procedure
+    (if the rewrite is correct, i.e., preserves the functionality of the procedure).
+    The initial procedure comprises the \emph{algorithm} and the series of rewrites comprise the \emph{schedule} of the Exo program.
+  \item Instructions: Exo allows users to specify hardware instructions with their semantics and expected parameter memory types.
+    The \texttt{replace} rewrite rule allows substituting some loop nests with semantically-equivalent instructions
+    (Figure~\ref{fig:InstrReplaceLoops}),
+    and the memory types are checked upon lowering Exo code to C.
+\end{itemize}
+
+\input{InstrReplaceLoops.tex}
+
+To this, we add the following main language features:
+\begin{itemize}
+  \item Parallel loops: \texttt{cuda\_tasks} loops, which distribute each iteration to a CUDA cluster for execution,
+    and \texttt{cuda\_threads} loops, which distribute each iteration to a sub-cluster group of threads for execution.
+    \texttt{cuda\_threads} loops take a \emph{collective unit} parameter ($\sporkcollUnit$),
+    which specifies the number and arrangement of threads (e.g., \texttt{cuda\_warp}: 32 consecutive aligned threads).
+    These loops do \emph{not} have fork-join semantics, i.e., they do not hide any implicit synchronization.
+  \item Collective analysis:
+    we analyze the parallel loop nest to assign each scope (loop or if-stmt body) a \emph{thread mapping} ($\sporktidMap$),
+    which specifies the set of threads assigned to execute the statement
+    as a function of current loop iterator values.
+    Each scope types as a $\sporkcollUnit$-scope (Figure~\ref{fig:ScopeExample})
+    by matching collective units to the output of $\sporktidMap$.
+  \item Synchronization statements, including split barrier (\texttt{Arrive}/\texttt{Await}) constructs.
+  \item Instruction specification extensions:
+    we extend Exo instructions to specify additional GPU-specific information:
+    most notably, the expected device (CPU or CUDA),
+    the expected collective unit (must match the $\sporkcollUnit$-scope that the instruction call appears in,
+    to statically enforce no illegal thread divergence),
+    and per-parameter \emph{qualitative timelines} ($\sporkqtl$),
+    which are used to distinguish the effects of asynchronous instructions,
+    and analyzed in the to-be-described \emph{synchronization checking} step.
+\end{itemize}
+
+\input{ScopeExample.tex}
+
+The original Exo language had no support for thread parallelism\footnote{The
+actual Exo code has support for an OpenMP-style \texttt{par} loop,
+but this is not described in the papers~\cite{exo, exo2},
+and is fundamentally different from the Exo-GPU approach.}
+so the rewrites' checking is predicated on \emph{sequential semantics}.
+It is non-obvious how to extend the correctness checking to the GPU.
+
+The key idea is that we continue to define program behavior using standard sequential semantics,
+treating language features for synchronization and
+parallelism---including synchronization statements and parallel loops---as metaphorical
+\emph{annotations} on sequential code.
+For Exo-GPU code, we define both \emph{sequential semantics} (similar to original Exo)
+and \emph{parallel semantics}.
+Rewrites are checked with reference to the original sequential semantics,
+and we analyze for correct parallelism in a separate \emph{synchronization checking} step.
+
+Both sequential and parallel semantics are defined with deterministic small-step semantics
+(the latter's determinism is perhaps counter-intuitive).
+Parallel semantics define rules with steps of the form $\langle \sporks_1, \sporksigma_1, \sporktr^*_1 \rangle \to \langle \sporks_2, \sporksigma_2, \sporktr^*_2 \rangle$;
+the 3-tuples consist of a \emph{statement},
+a \emph{value environment} giving the numeric values of array elements,
+and a \emph{trace}.
+The sequential semantics omit the trace, and step
+$\langle \sporks_1, \sporksigma_1 \rangle$ to $\langle \sporks_2, \sporksigma_2 \rangle$.
+
+The trace is intended for analyzing correct parallelism, and contains
+\begin{enumerate}
+  \item recorded memory access events (reads and mutates),
+    annotated with \emph{observers} ($\sporkob$: pair of thread ID and qualitative timeline $\sporkqtl$),
+    which encode the thread(s) and (if applicable) the async accelerator responsible for the access, and
+  \item recorded synchronization events.
+\end{enumerate}
+The sequential semantics for parallel and asynchronous constructs in \sporkName{} are similar to the \emph{serial projection} in Cilk
+\cite{Cilk5, OpenCilk:serial-projection}
+in that their effects on $\sporksigma$ (value environment) are defined identically to a similar sequential construct.
+For example, sequential and parallel loops have the same effect on $\sporksigma$ and are distinguished only by the different threads recorded in the trace.
+
+To enforce sequential-parallel equivalence (and justify the deterministic parallel semantics),
+the parallel semantics forbid (i.e., ``get stuck'' upon)
+recording a memory access that would cause a RAW (read-after-write), WAR (write-after-read), or WAW (write-after-write) hazard.
+Specifically, if two trace events both access the same array element $\sporkx[\sporkz^*]$
+and they are not both reads,
+then they must be ordered in parallel partial order,
+where parallel partial order is the transitive closure of the following ordering rule:
+% Completely omitting vertices from the proposal
+$\sporktr_1$ is before $\sporktr_2$ in parallel partial order when
+$\sporktr_1$ is before $\sporktr_2$ in trace order and they
+\begin{enumerate}
+  \item share a common thread and are implicitly ``in-order'', hence sequenced by the thread, or
+  \item share a common thread and correspond to an async instruction and specialized barrier, or
+  \item are ordered by usage of a common split barrier (e.g., same mbarrier).
+\end{enumerate}
+In effect, this defines a trace graph,
+and parallel partial order reduces to a path existence query.
+
+We say that a procedure (with statement body $\sporks$) satisfies sequential-parallel equivalence for a given input environment $\sporksigma$ when its \emph{sequential interpretation}---$\langle \sporks, \sporksigma \rangle$ fully stepped under sequential semantics---and its \emph{parallel interpretation}---$\langle \sporks, \sporksigma, () \rangle$ fully stepped under parallel semantics---either both get stuck or both step to completion.
+% (if neither gets stuck, the output $\sporksigma'$ will trivially be identical, and the parallel interpretation recorded no equivalence-violating trace events).
+This is difficult to analyze through traces, directly, so we convert the trace-based semantics to equivalent synchronization environment semantics.
+The synchronization environment
+\begin{itemize}
+  \item maps each array element to a set of read and mutate ``visibility records'',
+    each corresponding to a prior read or mutate of that array element
+    (the ``visibility'' is encoded as a set of observers $\sporkOb_v$),
+  \item conditionally augments visibility records---unioning in more observers---upon executed synchronization statements,
+  \item performs safety checks (RAW, WAR, WAW) by checking for common observers.
+  \item (For simplicity, this summary omits the ``pending awaits'' resulting from split barriers).
+\end{itemize}
+In the synchronization checking step,
+we check a procedure's sequential-parallel equivalence for a set of user-selected concrete problem sizes
+by interpreting the procedure under synchronization environment semantics to completion or to an error state.
+This concrete problem size restriction is a limitation of the project to keep the scope tractable.
+

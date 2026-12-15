@@ -1,0 +1,21 @@
+\sporkSubsection{Exo-GPU Usage}{sec:ExoGpuUsage}
+
+\sporkName{} programmers can either directly write optimized code or apply a sequence of scheduling transformations to simple initial code.
+Both approaches grant full control over performance-critical details.
+However, the scheduling approach offers significant practical advantages for performance engineering:
+optimization strategies become reusable functions across similar kernels, complex transformations decompose into sequences of verified primitives that enable rapid iteration with correctness guarantees, and the compiler automatically handles complex index calculations for tiling strategies---especially valuable for GPU optimization.
+Below, we describe \sporkName{}'s scheduling-based optimization process.
+
+The scheduling flow in \sporkName{} begins with a simple initial procedure $\sporkp_0$.
+% WARNING: we use $R$ ad-hoc here, not to be confused with \sporkR, which is the real numbers.
+The programmer issues a series of \emph{rewrite operations} $R_1, \ldots, R_n$ to create transformed procedures $\sporkp_1, \ldots, \sporkp_n$ (Figure~\ref{fig:RewriteFlow}).
+
+Exo's scheduling rewrites verify functional equivalence of $\sporkseqInterp{\sporkp_0}, \ldots, \sporkseqInterp{\sporkp_n}$ under sequential semantics (denoted $\sporkseqInterp{\cdot}$).
+\sporkName{} adds new scheduling operations for parallel and synchronization constructs, but these have no impact in sequential semantics and trivially pass $\sporkseqInterp{\cdot}$-equivalence checks.
+The backend checks apply only to the final procedure $\sporkp_n$, prior to translating to C and CUDA C++.
+Most notably, synchronization checking ensures $\sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$, where $\sporkparInterp{\cdot}$ denotes parallel semantics.
+Transitively, this completes the \emph{chain of equivalence}:
+$\sporkseqInterp{\sporkp_0} \equiv \cdots \equiv \sporkseqInterp{\sporkp_n} \equiv \sporkparInterp{\sporkp_n}$.
+This guarantees that $\sporkp_0$'s behavior is preserved through to the parallel code generated from $\sporkp_n$.
+
+\input{RewriteFlow.tex}

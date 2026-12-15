@@ -1,0 +1,47 @@
+\sporkSection{Overview}{sec:Overview}
+
+Starting with Tensor Cores introduced in NVIDIA's Volta generation of GPUs \cite{V100}, the menu of tensor-specialized features in NVIDIA GPUs has expanded to encompass automated bulk movement of multidimensional data, distributed shared memory, and new asynchronous Tensor Cores supporting large-scale (up to $64 \times 256$) matrix accumulation in a single instruction \cite{ptx}.
+This poses ever-increasing challenges for authoring correct, top-performing CUDA code.
+Not only must algorithms be rewritten to migrate work from traditional SIMT-style code to target these specialized instructions, but also, these instructions expose explicit out-of-order instruction execution to the programmer, moving synchronization that was traditionally the responsibility of the hardware (e.g., through scoreboarding) to the programmer.
+
+High-level kernel programming languages, such as Triton \cite{triton}, provide a popular approach for taming this complexity.
+Triton's tile-based, automatically parallelized programming model reduces the risk of programmer error by moving responsibility for correct usage of bulk data movement and synchronization instructions into the compiler.
+However, in practice, groundbreaking algorithms, such as the original FlashAttention 3 \cite{shah2024flashattention3fastaccurateattention}, are often written directly in CUDA C++ for greater control.
+On the one hand, CUDA C++ provides direct control over features such as asynchronous data movement and warp specialization required for optimal GPU usage.
+On the other hand, CUDA C++ exposes programmers to a variety of potential bugs, which we broadly categorize as:
+\vspace{-0.2em}
+\begin{enumerate}
+    \item \emph{Dataflow Logic Bugs}: Program optimization usually requires changing the storage or computation order of intermediate values, e.g., caching data in a faster memory, or reordering instructions to hide latency.
+    A flawed optimization, such as an indexing bug in copying a tile, or exchanging two statements that don't commute safely, can change the functional behavior of the program.
+    \item \emph{Instruction Logic Bugs}: Accelerator instructions won't work as intended if not used as specified by the hardware vendor, or if the programmer misunderstands the functionality of the instruction.
+    For example, \texttt{wgmma} Tensor Core instructions require data in a certain input format and uniform execution by a full warpgroup (128 aligned threads).
+    \item \emph{Inter-Thread Synchronization Bugs}: Garden-variety synchronization bugs involve two threads accessing the same memory location (with one access being a mutation) without ordering enforced by synchronization.
+    \item \emph{Intra-Thread Synchronization Bugs}: If one thread issues an asynchronous (async) instruction, and that \emph{same thread} later issues another instruction (async or not) that operates on the same memory location, overlapped or reordered instruction execution can undermine correctness.
+    These instructions require usage of specialized barrier instructions
+    (often split barrier constructs such as \texttt{commit\_group} and \texttt{mbarrier} \cite{ptx})
+    to observe deterministically,
+    instead of classic barriers like \texttt{\_\_syncthreads};
+    furthermore, an issued \emph{cross-proxy fence} may be required between \emph{generic proxy} and \emph{async proxy} instructions.
+\end{enumerate}
+\vspace{-0.3em}
+
+Our goal is to provide a programming model that gives CUDA-like control \emph{without} accepting the risk of these bugs as a fact of life.
+In particular, the language must support explicit usage of tensor core and async copy instructions
+(\texttt{mma} and \texttt{cp.async} for the \texttt{sm\_80} GPU architecture,
+and \texttt{wgmma} and TMA for the \texttt{sm\_90a} GPU architecture),
+with synchronization \emph{explicitly inserted} by the user (and safety-checked by the compiler),
+rather than \emph{inferred} and implicitly inserted by the compiler.
+Existing CUDA C++ libraries such as CuTe \cite{cute} and ThunderKittens \cite{thunderkittens} provide close-to-the-metal abstractions that minimize the risk of logic bugs, particularly data movement and instruction input format bugs; however, none of them support large-scale automated correctness checking (e.g., race freedom) of arbitrary input programs.
+
+We briefly clarify our dual goals of \emph{control} and \emph{correctness checking}.
+By ``control'' we mean that programs are written in an imperative style, with the fundamental elements being
+\emph{mutable arrays} (tensors, explicitly allocated in a user-chosen memory type),
+\emph{loop nests} (both sequential and parallel),
+\emph{user-chosen accelerator instruction usage},
+and \emph{user-inserted synchronization} (including split barriers).
+By ``correctness checking'', we mean not only that the program avoids certain incorrect behavior (e.g., data races or incorrect instruction usage),
+but that it is functionally equivalent to a baseline \emph{algorithm}.
+
+\input{ExoExtension.tex}
+\input{ExoGpuUsage.tex}
+\input{Novelty.tex}
