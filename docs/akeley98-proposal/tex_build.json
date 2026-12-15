@@ -1,5 +1,6 @@
 {
     "_comment": "Build: cd spork/docs && python3 -m spork_tex.build akeley98-proposal (see python3 -m spork_tex.build --help; spork_tex: https://github.com/akeley98/spork_tex.git)",
     "check": ["exocc", "proposal.py"],
-    "listing_sources": ["proposal.py"]
+    "listing_sources": ["proposal.py"],
+    "release_pdf_name": "akeley98-proposal-release.pdf"
 }
