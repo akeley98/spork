@@ -32,12 +32,12 @@ but none provide automated checking of correct dataflow, thread convergence, or 
 Multiple external tools may be used to detect synchronization bugs for modern GPU programs written in languages without safety checking.
 HiRace~\cite{hirace} inserts runtime instrumentation,
 pairing each data array element with a finite state machine that concisely summarizes memory access and synchronization history;
-however, their approach does not cover async instructions and split barriers.
+however, its approach does not cover async instructions and split barriers.
 
 NVIDIA's SuperCollider~\cite{supercollider} inserts runtime instrumentation in the PTX-to-SASS compiler.
 Rather than record memory access and synchronization history,
 the instrumentation inserts additional ``redundant'' reads that load known values,
-and detect races when such loads yield unexpectedly mutated results.
+and detects races when such loads yield unexpectedly mutated results.
 This approach extends to programs written with split barriers and async accelerator instructions;
 however, SuperCollider inserts delays to increase the likelihood that unexpected mutations are actually observed.
 
@@ -64,7 +64,7 @@ User-schedulable languages (USLs) describe optimization as rewriting programs in
 Rather than relying on opaque compiler heuristics,
 programmers directly control these rewrites by specifying scheduling operations.
 %
-Halide~\cite{Halide:SIGGRAPH,Halide:CACM} popularized the idea of USLs, and subsequent Halide-inspired languages explored different target applications and abstraction for a given domain~\cite{Legion,TVM,TensorComprehensions,TACO,GraphIt,SWIRL,FireIron,Taichi,exo,lift2017}.
+Halide~\cite{Halide:SIGGRAPH,Halide:CACM} popularized the idea of USLs, and subsequent Halide-inspired languages explored different target applications and abstractions for a given domain~\cite{Legion,TVM,TensorComprehensions,TACO,GraphIt,SWIRL,FireIron,Taichi,exo,lift2017}.
 %
 For instance, TVM offers accelerator abstraction through \texttt{tensorize}, TACO separates tensor definitions from sparse formats, and Taichi abstracts memory layout and management with \texttt{fields}.
 
