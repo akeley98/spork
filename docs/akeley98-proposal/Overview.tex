@@ -26,7 +26,7 @@ On the other hand, CUDA C++ exposes programmers to a variety of potential bugs, 
 \vspace{-0.3em}
 
 Our goal is to provide a programming model that gives CUDA-like control \emph{without} accepting the risk of these bugs as a fact of life.
-In particular, the language must support explicit usage of tensor core and async copy instructions
+In particular, the language must support explicit usage of Tensor Core and async copy instructions
 (\texttt{mma} and \texttt{cp.async} for the \texttt{sm\_80} GPU architecture,
 and \texttt{wgmma} and TMA for the \texttt{sm\_90a} GPU architecture),
 with synchronization \emph{explicitly inserted} by the user (and safety-checked by the compiler),
