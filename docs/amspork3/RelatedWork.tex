@@ -21,9 +21,14 @@ CuTe~\cite{cute}, introduced in CUTLASS 3.0, offers flexible abstractions for de
 %
 While these libraries are effective engineering toolkits, they do not provide safety guarantees or whole-program analyses for async instructions and synchronization statements.
 
+Prism~\cite{prism} introduces \emph{typed perspectives} to reason about the
+``granularity at which the programmer is controlling the behavior of threads''.
+This provides reasoning about data ownership by threads, and safety checks against invalid thread divergence for instructions and synchronization.
+
 Achieving both peak performance and safety remains a fundamental challenge.
-To our knowledge, existing programming languages either provide limited safety guarantees or lack support for modern GPU features.
+To our knowledge, existing programming languages either provide limited safety guarantees or lack support for user-specified synchronization of the GPU's async accelerator instructions.
 For instance, Descend~\cite{descend} introduces Rust-like borrow checking to ensure race freedom but does not support key GPU features such as Tensor Cores and split barriers.
+Prism~\cite{prism} injects synchronization in compiler passes.
 The aforementioned C++ libraries are practical tools,
 but none provide automated checking of correct dataflow, thread convergence, or synchronization.
 
